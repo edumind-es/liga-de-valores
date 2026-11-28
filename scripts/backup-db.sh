@@ -16,6 +16,9 @@ DB_USER="liga_edumind"
 RETENTION_DAYS=30
 REMOTE="hetzner:backup/liga_edumind/db"
 LOG_FILE="/var/www/liga_edumind/backups/backup.log"
+# Configuración de rclone: se toma de RCLONE_CONFIG_FILE o, si no está definida,
+# de la ruta por defecto del usuario que ejecuta el script.
+RCLONE_CONFIG_FILE="${RCLONE_CONFIG_FILE:-$HOME/.config/rclone/rclone.conf}"
 
 # Timestamp
 TS=$(date +"%Y-%m-%d_%H-%M-%S")
@@ -67,7 +70,7 @@ if docker exec "$CONTAINER_NAME" pg_dump -U "$DB_USER" -d "$DB_NAME" --clean --i
         # Sync to remote (Hetzner)
         if command -v rclone &> /dev/null; then
             log "Syncing to remote storage (Hetzner)..."
-            if rclone copy "$COMPRESSED_FILE" "$REMOTE" --config /home/nuevoadmin/.config/rclone/rclone.conf 2>/dev/null; then
+            if rclone copy "$COMPRESSED_FILE" "$REMOTE" --config "$RCLONE_CONFIG_FILE" 2>/dev/null; then
                 log "SUCCESS: Backup synced to ${REMOTE}"
             else
                 rclone_exit=$?
@@ -85,7 +88,7 @@ if docker exec "$CONTAINER_NAME" pg_dump -U "$DB_USER" -d "$DB_NAME" --clean --i
         # Clean up old remote backups
         if command -v rclone &> /dev/null; then
             log "Cleaning up remote backups older than ${RETENTION_DAYS} days..."
-            rclone delete --min-age "${RETENTION_DAYS}d" "$REMOTE" --config /home/nuevoadmin/.config/rclone/rclone.conf 2>/dev/null || true
+            rclone delete --min-age "${RETENTION_DAYS}d" "$REMOTE" --config "$RCLONE_CONFIG_FILE" 2>/dev/null || true
         fi
 
     else
