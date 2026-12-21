@@ -47,6 +47,9 @@ async def _load_fase(fase_id: int, db: AsyncSession) -> FaseFinal:
             selectinload(FaseFinal.cruces).selectinload(CruceFase.ganador),
             selectinload(FaseFinal.cruces).selectinload(CruceFase.partidos),
         )
+        # La fase puede estar ya en la sesión con su lista de cruces vacía (se carga
+        # antes de generarlos): sin esto la respuesta devolvía la fase sin cruces
+        .execution_options(populate_existing=True)
     )
     fase = result.scalar_one_or_none()
     if not fase:
@@ -140,13 +143,12 @@ async def generar_cruces(
     if fase.cruces:
         raise HTTPException(status_code=409, detail="Esta fase ya tiene cruces generados")
 
-    # Obtener equipos clasificados por puntos totales
+    # Obtener los top_n equipos por puntos totales (los mismos de la clasificación);
+    # a igualdad de puntos manda el orden de creación para que el corte sea estable
     equipos_result = await db.execute(
         select(Equipo)
         .where(Equipo.liga_id == liga_id)
-        .order_by(
-            (Equipo.puntos_competitivos + Equipo.puntos_arbitraje + Equipo.puntos_grada).desc()
-        )
+        .order_by(Equipo.puntos_totales.desc(), Equipo.id)
         .limit(payload.top_n)
     )
     equipos = list(equipos_result.scalars().all())

@@ -28,7 +28,7 @@ from sqlalchemy import select, delete
 from app.models.partido import Partido
 from app.models.equipo import Equipo
 from app.models.jornada import Jornada
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def _initialize_role_usage(equipos: List[Equipo]) -> Dict[int, Dict[str, int]]:
@@ -90,6 +90,13 @@ def _select_support_roles(
     return arbitro, tutor_grada_local, tutor_grada_visitante
 
 
+def _fecha_para_partidos(jornada: Jornada | None) -> datetime:
+    """Fecha con la que se crean los partidos de una jornada."""
+    if jornada is not None and jornada.fecha_inicio is not None:
+        return jornada.fecha_inicio
+    return datetime.now(timezone.utc)
+
+
 async def generar_calendario_all_vs_all(
     db: AsyncSession,
     jornada_id: int,
@@ -121,6 +128,10 @@ async def generar_calendario_all_vs_all(
     Raises:
         ValueError: If less than 3 teams in league (need 3 for meaningful rotation)
     """
+    # Fecha de los partidos: la de la jornada si la tiene; si no, el momento de crearlos
+    jornada = await db.get(Jornada, jornada_id)
+    fecha_partidos = _fecha_para_partidos(jornada)
+
     # Get all equipos in liga (sorted alphabetically for deterministic ordering)
     result = await db.execute(
         select(Equipo)
@@ -205,7 +216,7 @@ async def generar_calendario_all_vs_all(
             arbitro_id=arbitro.id if arbitro else None,
             tutor_grada_local_id=grada_local.id if grada_local else None,
             tutor_grada_visitante_id=grada_visitante.id if grada_visitante else None,
-            fecha_hora=datetime.now(),
+            fecha_hora=fecha_partidos,
             pin=pin,
             marcador={}
         )
@@ -258,6 +269,8 @@ async def generar_calendario_jornada(
     jornada_actual = await db.get(Jornada, jornada_id)
     if not jornada_actual:
         raise ValueError("Jornada no encontrada")
+
+    fecha_partidos = _fecha_para_partidos(jornada_actual)
 
     # Get all equipos in liga (sorted alphabetically for deterministic indexing)
     result = await db.execute(
@@ -368,7 +381,7 @@ async def generar_calendario_jornada(
             arbitro_id=arbitro.id if arbitro else None,
             tutor_grada_local_id=grada_local.id if grada_local else None,
             tutor_grada_visitante_id=grada_visitante.id if grada_visitante else None,
-            fecha_hora=datetime.now(),
+            fecha_hora=fecha_partidos,
             pin=pin,
             marcador={}
         )

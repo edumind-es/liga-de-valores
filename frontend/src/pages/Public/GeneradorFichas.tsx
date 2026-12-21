@@ -457,7 +457,7 @@ export default function GeneradorFichas() {
                                 value={formData.sportId}
                                 onValueChange={(value) => setFormData({ ...formData, sportId: value })}
                                 placeholder="Selecciona un deporte..."
-                                searchPlaceholder="Buscar deporte por nombre o codigo..."
+                                searchPlaceholder="Buscar deporte por nombre o código..."
                                 emptyText="No se encontraron deportes"
                                 allowClear
                                 clearLabel="Quitar deporte seleccionado"

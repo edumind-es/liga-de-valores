@@ -56,6 +56,7 @@ from app.services.match_role_schema_service import (
     league_has_structural_activity,
 )
 from app.services.audit_service import log_audit_event
+from app.utils.fechas import formato_fecha_hora
 from app.services.league_teacher_access import (
     MANAGE_MEMBERS,
     VIEW_LEAGUE,
@@ -854,7 +855,7 @@ async def export_estadisticas(
         partidos_data.append({
             "jornada_nombre": p.jornada.nombre if p.jornada else "",
             "jornada_numero": p.jornada.numero if p.jornada else "",
-            "fecha_hora": p.fecha_hora.strftime("%d/%m/%Y %H:%M") if p.fecha_hora else "",
+            "fecha_hora": formato_fecha_hora(p.fecha_hora),
             "deporte": p.tipo_deporte.nombre if p.tipo_deporte else "",
             "equipo_local": p.equipo_local.nombre if p.equipo_local else "",
             "equipo_visitante": p.equipo_visitante.nombre if p.equipo_visitante else "",

@@ -123,7 +123,7 @@ export default function GestionCriterios() {
 
     const handleAddCriterio = async () => {
         if (!newCriterio.nombre.trim() || !newCriterio.codigo.trim()) {
-            toast.error('Nombre y codigo son obligatorios');
+            toast.error('Nombre y código son obligatorios');
             return;
         }
 
@@ -202,17 +202,17 @@ export default function GestionCriterios() {
 
                 <Card className="border-amber-500/40 bg-amber-500/10">
                     <CardHeader>
-                        <CardTitle className="text-amber-100">Modo de evaluacion clasico</CardTitle>
+                        <CardTitle className="text-amber-100">Modo de evaluación clásico</CardTitle>
                         <CardDescription className="text-amber-100/85">
                             Esta liga usa criterios fijos EDUmind. En este modo no se pueden editar criterios personalizados.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex items-center justify-between gap-3">
                         <p className="text-sm text-amber-50/90">
-                            Puedes ajustar puntos de {categoryLabels.arbitro} y roles de apoyo desde la configuracion general de la liga.
+                            Puedes ajustar puntos de {categoryLabels.arbitro} y roles de apoyo desde la configuración general de la liga.
                         </p>
                         <Button variant="outline" asChild>
-                            <Link to={`/ligas/${ligaId}/configuracion`}>Ir a configuracion</Link>
+                            <Link to={`/ligas/${ligaId}/configuracion`}>Ir a configuración</Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -230,9 +230,9 @@ export default function GestionCriterios() {
             </Button>
 
             <PageHeader
-                eyebrow="Evaluacion personalizada"
+                eyebrow="Evaluación personalizada"
                 title={`Criterios de ${liga.nombre}`}
-                description="Define y ajusta criterios para medir rendimiento, convivencia y progreso con logica pedagógica."
+                description="Define y ajusta criterios para medir rendimiento, convivencia y progreso con lógica pedagógica."
             >
                 <Badge variant="outline">{criterios.length} / {MAX_CRITERIOS} criterios</Badge>
                 <Badge variant="secondary">{plantillas.length} plantillas disponibles</Badge>
@@ -242,14 +242,14 @@ export default function GestionCriterios() {
                 <CardContent className="pt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
                     <div className="rounded-lg border border-lme-border bg-[rgba(28,25,21,0.52)] p-4">
                         <p className="text-xs uppercase tracking-[0.08em] text-sub">Plantillas</p>
-                        <p className="mt-2 text-sm text-ink">Carga una base rapida para no empezar desde cero.</p>
+                        <p className="mt-2 text-sm text-ink">Carga una base rápida para no empezar desde cero.</p>
                     </div>
                     <div className="rounded-lg border border-lme-border bg-[rgba(28,25,21,0.52)] p-4">
                         <p className="text-xs uppercase tracking-[0.08em] text-sub">Criterios activos</p>
-                        <p className="mt-2 text-sm text-ink">Gestiona nombre, categoria e icono en un solo listado.</p>
+                        <p className="mt-2 text-sm text-ink">Gestiona nombre, categoría e icono en un solo listado.</p>
                     </div>
                     <div className="rounded-lg border border-lme-border bg-[rgba(28,25,21,0.52)] p-4">
-                        <p className="text-xs uppercase tracking-[0.08em] text-sub">Limite</p>
+                        <p className="text-xs uppercase tracking-[0.08em] text-sub">Límite</p>
                         <p className="mt-2 text-sm text-ink">Hasta {MAX_CRITERIOS} criterios para mantener evaluacion usable.</p>
                     </div>
                 </CardContent>
@@ -296,7 +296,7 @@ export default function GestionCriterios() {
                             Criterios activos
                         </CardTitle>
                         <CardDescription>
-                            Ajusta tu rubrica evaluativa y elimina criterios que no necesites.
+                            Ajusta tu rúbrica evaluativa y elimina criterios que no necesites.
                         </CardDescription>
                     </div>
                     <Button
@@ -329,7 +329,7 @@ export default function GestionCriterios() {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="criterio-codigo">Codigo *</Label>
+                                    <Label htmlFor="criterio-codigo">Código *</Label>
                                     <Input
                                         id="criterio-codigo"
                                         placeholder="respeto_material"
@@ -338,7 +338,7 @@ export default function GestionCriterios() {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="criterio-categoria">Categoria</Label>
+                                    <Label htmlFor="criterio-categoria">Categoría</Label>
                                     <Select
                                         value={newCriterio.categoria}
                                         onValueChange={(value) =>
@@ -388,7 +388,7 @@ export default function GestionCriterios() {
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="criterio-escala">Escala maxima</Label>
+                                    <Label htmlFor="criterio-escala">Escala máxima</Label>
                                     <Input
                                         id="criterio-escala"
                                         type="number"
@@ -435,7 +435,7 @@ export default function GestionCriterios() {
                     {criterios.length === 0 ? (
                         <div className="rounded-lg border border-lme-border bg-[rgba(28,25,21,0.52)] p-6 text-center">
                             <p className="text-sm text-sub">
-                                Todavia no hay criterios activos. Aplica una plantilla o crea criterios manualmente.
+                                Todavía no hay criterios activos. Aplica una plantilla o crea criterios manualmente.
                             </p>
                         </div>
                     ) : (
@@ -489,7 +489,7 @@ export default function GestionCriterios() {
                 <CardContent className="pt-5 flex items-start gap-3">
                     <Info className="h-5 w-5 text-sky mt-0.5 flex-shrink-0" />
                     <p className="text-sm text-sub">
-                        Recomendacion UX: usa pocos criterios, con nombres claros y medibles, para facilitar evaluacion en directo.
+                        Recomendación UX: usa pocos criterios, con nombres claros y medibles, para facilitar evaluación en directo.
                     </p>
                 </CardContent>
             </Card>

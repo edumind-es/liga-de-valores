@@ -99,8 +99,8 @@ export function OfflineProvider({ children }: OfflineProviderProps) {
       updateToastShown = true;
 
       const message = hasPendingChanges
-        ? 'Nueva version lista. Recarga cuando termines para mantener tus cambios pendientes.'
-        : 'Nueva version lista. Recarga cuando te venga bien para aplicar la ultima version.';
+        ? 'Nueva versión lista. Recarga cuando termines para mantener tus cambios pendientes.'
+        : 'Nueva versión lista. Recarga cuando te venga bien para aplicar la última versión.';
 
       toast(message, {
         action: {
@@ -139,7 +139,7 @@ export function OfflineProvider({ children }: OfflineProviderProps) {
 
       if (!updateToastShown) {
         updateToastShown = true;
-        toast('Version instalada. Recarga cuando te venga bien para ver la version nueva.', {
+        toast('Versión instalada. Recarga cuando te venga bien para ver la versión nueva.', {
           action: {
             label: 'Recargar',
             onClick: () => guardedReload(),

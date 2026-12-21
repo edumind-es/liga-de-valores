@@ -312,7 +312,7 @@ export default function SportProposalForm() {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Tiempo regulacion (min)</label>
+                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Tiempo reglamentario (min)</label>
                             <input
                                 {...form.register("tiempo_regulacion")}
                                 inputMode="numeric"
@@ -321,7 +321,7 @@ export default function SportProposalForm() {
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Tiempo limite (min)</label>
+                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Tiempo límite (min)</label>
                             <input
                                 {...form.register("tiempo_limite")}
                                 inputMode="numeric"
@@ -330,7 +330,7 @@ export default function SportProposalForm() {
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Tiempo de posesion (seg)</label>
+                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Tiempo de posesión (seg)</label>
                             <input
                                 {...form.register("tiempo_posesion_segundos")}
                                 inputMode="numeric"
@@ -383,7 +383,7 @@ export default function SportProposalForm() {
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Botones de puntuacion (1,2,3)</label>
+                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Botones de puntuación (1,2,3)</label>
                             <input
                                 {...form.register("botones_puntuacion")}
                                 placeholder="Ej: 1,2,3"
@@ -421,7 +421,7 @@ export default function SportProposalForm() {
                         <label htmlFor="permite_empate" className="text-gray-700 dark:text-gray-300">Permite empate</label>
                     </div>
                     <div className="space-y-1">
-                        <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Configuracion avanzada (JSON opcional)</label>
+                        <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Configuración avanzada (JSON opcional)</label>
                         <textarea
                             {...form.register("config_json")}
                             rows={3}
@@ -429,7 +429,7 @@ export default function SportProposalForm() {
                             className="flex w-full rounded-md border border-lme-border bg-[var(--lme-surface-soft)] px-3 py-2 text-xs text-ink resize-none"
                         />
                         <p className="text-xs text-sub">
-                            Si rellenas JSON, se combinara con los campos anteriores y tendra prioridad.
+                            Si rellenas JSON, se combinará con los campos anteriores y tendrá prioridad.
                         </p>
                     </div>
                 </div>

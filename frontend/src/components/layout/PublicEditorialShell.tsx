@@ -56,10 +56,10 @@ export default function PublicEditorialShell({
                         </div>
                         <AccessibilityMenu />
                     </div>
-                    <nav className="public-subnav mt-3" aria-label="Navegacion pública">
+                    <nav className="public-subnav mt-3" aria-label="Navegación pública">
                         <NavLink to="/wiki-juegos">Wiki de juegos</NavLink>
                         <NavLink to="/repositorio-juegos">Repositorio</NavLink>
-                        <NavLink to="/faq">Guia</NavLink>
+                        <NavLink to="/faq">Guía</NavLink>
                         <NavLink to="/instalar-centro">Instalar en tu centro</NavLink>
                         <NavLink to="/pin">Acceso PIN</NavLink>
                     </nav>

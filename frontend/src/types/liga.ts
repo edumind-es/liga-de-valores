@@ -178,6 +178,7 @@ export interface Equipo {
     id: number;
     nombre: string;
     logo_filename?: string;
+    logo_url?: string | null;
     color_principal?: string;
     acceso_token?: string;
     liga_id: number;

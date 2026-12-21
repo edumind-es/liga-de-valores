@@ -29,7 +29,7 @@ interface PageHeaderProps {
 export function PageHeader({ title, description, eyebrow, children, className }: PageHeaderProps) {
     return (
         <div className={cn("context-header animate-in fade-in slide-in-from-top-4 duration-500", className)}>
-            <div className="context-header__meta min-w-0 flex-1">
+            <div className="context-header__meta min-w-0 flex-[1_1_18rem]">
                 {eyebrow && <p className="context-header__eyebrow">{eyebrow}</p>}
                 <h1 className="context-header__title">{title}</h1>
                 {description && (

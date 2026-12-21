@@ -244,13 +244,13 @@ export default function EvaluacionDinamica({
 
     const categoriaTitulos: Record<string, string> = {
         'general': '📊 Evaluación General',
-        'arbitro': `👨‍⚖️ ${getSlotRoleLabel(matchRoleSchema, 'slot_3', 'Arbitro')}`,
+        'arbitro': `👨‍⚖️ ${getSlotRoleLabel(matchRoleSchema, 'slot_3', 'Árbitro')}`,
         'grada_local': `📣 ${getSlotRoleLabel(matchRoleSchema, 'slot_4', 'Rol local de apoyo')} (${equipoLocalNombre})`,
         'grada_visitante': `📣 ${getSlotRoleLabel(matchRoleSchema, 'slot_5', 'Rol visitante de apoyo')} (${equipoVisitanteNombre})`,
         'jugador': '🏃 Jugadores'
     };
 
-    const slot3Label = getSlotRoleLabel(matchRoleSchema, 'slot_3', 'Arbitro');
+    const slot3Label = getSlotRoleLabel(matchRoleSchema, 'slot_3', 'Árbitro');
     const slot4Label = getSlotRoleLabel(matchRoleSchema, 'slot_4', 'Rol local de apoyo');
     const slot5Label = getSlotRoleLabel(matchRoleSchema, 'slot_5', 'Rol visitante de apoyo');
 

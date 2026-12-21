@@ -47,15 +47,30 @@ REQUIRED_SLOT_KEYS_BY_FORMAT = {
 ROLE_CATALOG: dict[str, dict[str, str]] = {
     "equipo_local": {"label": "Equipo local", "category": "competitive"},
     "equipo_visitante": {"label": "Equipo visitante", "category": "competitive"},
-    "arbitro": {"label": "Arbitro", "category": "arbitraje"},
+    "arbitro": {"label": "Árbitro", "category": "arbitraje"},
     "grada_local": {"label": "Tutor de grada local", "category": "grada"},
     "grada_visitante": {"label": "Tutor de grada visitante", "category": "grada"},
-    "staff_tecnico": {"label": "Staff tecnico", "category": "staff"},
-    "staff_tecnico_local": {"label": "Staff tecnico local", "category": "staff"},
-    "staff_tecnico_visitante": {"label": "Staff tecnico visitante", "category": "staff"},
+    "staff_tecnico": {"label": "Staff técnico", "category": "staff"},
+    "staff_tecnico_local": {"label": "Staff técnico local", "category": "staff"},
+    "staff_tecnico_visitante": {"label": "Staff técnico visitante", "category": "staff"},
     "cronometrista": {"label": "Cronometrista", "category": "staff"},
     "delegado": {"label": "Delegado", "category": "staff"},
 }
+
+
+# Etiquetas que se guardaron sin tilde en ligas ya creadas
+_ETIQUETAS_SIN_TILDE = {
+    "Arbitro": "Árbitro",
+    "Staff tecnico": "Staff técnico",
+    "Staff tecnico local": "Staff técnico local",
+    "Staff tecnico visitante": "Staff técnico visitante",
+}
+
+
+def normalizar_etiqueta_rol(etiqueta: str) -> str:
+    """Corrige las etiquetas antiguas sin tilde; el resto se devuelven tal cual."""
+    limpia = etiqueta.strip()
+    return _ETIQUETAS_SIN_TILDE.get(limpia, limpia)
 
 
 def _utcnow() -> datetime:
@@ -118,7 +133,9 @@ def _normalize_slots(roles_per_match: int, raw_slots: list[dict[str, Any]]) -> l
         used_role_codes.add(role_code)
 
         catalog_meta = ROLE_CATALOG.get(role_code, {})
-        role_label = str(raw.get("role_label") or catalog_meta.get("label") or role_code.replace("_", " ").title())
+        role_label = normalizar_etiqueta_rol(
+            str(raw.get("role_label") or catalog_meta.get("label") or role_code.replace("_", " ").title())
+        )
         scoring_category = str(raw.get("scoring_category") or catalog_meta.get("category") or "custom")
 
         normalized.append(

@@ -156,7 +156,7 @@ export function SetsScoreboard({ marcador, onUpdate, config, localName, visitant
 
                     {/* Manual Set Control */}
                     <div className="mt-6 border-t border-paper/20 pt-4">
-                        <div className="text-center text-sub text-xs mb-3">Control Manual de Set (Arbitro)</div>
+                        <div className="text-center text-sub text-xs mb-3">Control Manual de Set (Árbitro)</div>
                         <div className="flex gap-4 justify-center">
                             <button
                                 onClick={() => cambiarSetManual('local')}

@@ -47,3 +47,20 @@ export const getImageUrl = (path: string | undefined | null): string => {
 
     return `${baseUrl}${cleanPath}`;
 };
+
+/**
+ * URL del logo de un equipo.
+ * Prefiere `logo_url` (ruta completa que guarda el backend). Si solo hay
+ * `logo_filename`, puede venir con carpeta («team_logos/x.webp») o sin ella
+ * («x.webp», caso de los logos aprobados desde una solicitud).
+ */
+export const getTeamLogoUrl = (
+    equipo: { logo_url?: string | null; logo_filename?: string | null } | null | undefined
+): string => {
+    if (!equipo) return '';
+    if (equipo.logo_url) return getImageUrl(equipo.logo_url);
+    if (!equipo.logo_filename) return '';
+    const fichero = equipo.logo_filename.replace(/^\/+/, '');
+    const ruta = fichero.includes('/') ? fichero : `team_logos/${fichero}`;
+    return getImageUrl(`/static/uploads/${ruta}`);
+};

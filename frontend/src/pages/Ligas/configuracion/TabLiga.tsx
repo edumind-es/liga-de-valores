@@ -49,9 +49,9 @@ export function TabLiga({
                 <CardHeader className={SETTINGS_HEADER_CLASSNAME}>
                     <CardTitle className="flex items-center gap-2">
                         <Info className="h-5 w-5 text-mint" />
-                        Informacion general
+                        Información general
                     </CardTitle>
-                    <CardDescription>Datos base de la liga para referencia de gestion.</CardDescription>
+                    <CardDescription>Datos base de la liga para referencia de gestión.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 md:grid-cols-2">
                     <div className="rounded-lg border border-lme-border bg-[rgba(28,25,21,0.52)] p-4">
@@ -157,12 +157,12 @@ export function TabLiga({
                         Zona de riesgo
                     </CardTitle>
                     <CardDescription className="text-red-200/85">
-                        Eliminar liga borra tambien equipos, jornadas y partidos vinculados.
+                        Eliminar liga borra también equipos, jornadas y partidos vinculados.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-red-100/90">
-                        Usa esta accion solo cuando necesites reiniciar completamente esta competicion.
+                        Usa esta acción solo cuando necesites reiniciar completamente esta competición.
                     </p>
                     <Button variant="destructive" onClick={onDeleteLiga} disabled={isUpdating}>
                         <Trash2 className="h-4 w-4 mr-2" />

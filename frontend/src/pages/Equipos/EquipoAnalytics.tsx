@@ -124,7 +124,7 @@ export default function EquipoAnalytics() {
 
     const radarData = [
         { subject: 'Juego limpio', A: equipo.puntos_juego_limpio, fullMark: 150 },
-        { subject: 'Arbitro', A: equipo.puntos_arbitro, fullMark: 150 },
+        { subject: 'Árbitro', A: equipo.puntos_arbitro, fullMark: 150 },
         { subject: 'Grada', A: equipo.puntos_grada, fullMark: 150 },
     ];
     const sportsPoints = (equipo.ganados * 3) + (equipo.empatados * 2) + equipo.perdidos;
@@ -148,12 +148,12 @@ export default function EquipoAnalytics() {
             </Button>
 
             <PageHeader
-                title={`Analitica: ${equipo.nombre}`}
+                title={`Analítica: ${equipo.nombre}`}
                 description="Desglose del rendimiento deportivo, educativo y evolutivo del equipo."
                 eyebrow="Detalle de equipo"
             >
                 <Badge variant="outline">{liga.nombre}</Badge>
-                <Badge variant="secondary">{totalMatches} partidos</Badge>
+                <Badge variant="secondary">{totalMatches} {totalMatches === 1 ? 'partido' : 'partidos'}</Badge>
             </PageHeader>
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -174,7 +174,7 @@ export default function EquipoAnalytics() {
                 <MetricCard
                     label="Puntos educativos"
                     value={educationalPoints}
-                    support="Juego limpio, arbitro y grada"
+                    support="Juego limpio, árbitro y grada"
                     icon={ShieldCheck}
                     tone="vio"
                 />
@@ -191,7 +191,7 @@ export default function EquipoAnalytics() {
                 <Card className="border-lme-border/90 bg-[rgba(30,27,22,0.74)] shadow-[0_18px_40px_rgba(10,9,7,0.18)]">
                     <CardHeader className="border-b border-lme-border/70">
                         <CardTitle>Perfil de valores</CardTitle>
-                        <CardDescription>Distribucion de puntos educativos por area.</CardDescription>
+                        <CardDescription>Distribución de puntos educativos por área.</CardDescription>
                     </CardHeader>
                     <CardContent className="pt-6">
                         <ValuesRadarChart data={radarData} />
@@ -200,7 +200,7 @@ export default function EquipoAnalytics() {
 
                 <Card className="border-lme-border/90 bg-[rgba(30,27,22,0.74)] shadow-[0_18px_40px_rgba(10,9,7,0.18)]">
                     <CardHeader className="border-b border-lme-border/70">
-                        <CardTitle>Composicion de puntos</CardTitle>
+                        <CardTitle>Composición de puntos</CardTitle>
                         <CardDescription>Comparativa entre bloque deportivo y bloque educativo.</CardDescription>
                     </CardHeader>
                     <CardContent className="pt-6">
@@ -211,13 +211,13 @@ export default function EquipoAnalytics() {
 
             <Card className="border-lme-border/90 bg-[rgba(30,27,22,0.74)] shadow-[0_18px_40px_rgba(10,9,7,0.18)]">
                 <CardHeader className="border-b border-lme-border/70">
-                    <CardTitle>Evolucion por jornadas</CardTitle>
+                    <CardTitle>Evolución por jornadas</CardTitle>
                     <CardDescription>Tendencia educativa del equipo a lo largo del calendario.</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-6">
                     {history.length === 0 ? (
                         <div className="py-12 text-center">
-                            <p className="text-lg font-semibold text-ink">Todavia no hay historial suficiente</p>
+                            <p className="text-lg font-semibold text-ink">Todavía no hay historial suficiente</p>
                             <p className="mt-2 text-sm text-sub">Cuando se jueguen y evalúen partidos, aparecerá aquí la evolución del equipo.</p>
                         </div>
                     ) : (
@@ -261,7 +261,7 @@ export default function EquipoAnalytics() {
 
             <Card className="border-lme-border/90 bg-[rgba(30,27,22,0.74)] shadow-[0_18px_40px_rgba(10,9,7,0.18)]">
                 <CardHeader className="border-b border-lme-border/70">
-                    <CardTitle>Desglose rapido</CardTitle>
+                    <CardTitle>Desglose rápido</CardTitle>
                     <CardDescription>Lectura directa de resultados deportivos y educativos del equipo.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 pt-6 md:grid-cols-3">
@@ -270,7 +270,7 @@ export default function EquipoAnalytics() {
                         <p className="mt-3 text-3xl font-bold text-mint">{equipo.puntos_juego_limpio}</p>
                     </div>
                     <div className="rounded-2xl border border-lme-border/80 bg-[rgba(30,27,22,0.58)] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-sub">Arbitro</p>
+                        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-sub">Árbitro</p>
                         <p className="mt-3 text-3xl font-bold text-sky">{equipo.puntos_arbitro}</p>
                     </div>
                     <div className="rounded-2xl border border-lme-border/80 bg-[rgba(30,27,22,0.58)] p-4">
@@ -288,7 +288,7 @@ export default function EquipoAnalytics() {
                 <CardContent className="pt-6">
                     {badges.length === 0 ? (
                         <div className="py-10 text-center">
-                            <p className="text-lg font-semibold text-ink">Aun no hay reconocimientos registrados</p>
+                            <p className="text-lg font-semibold text-ink">Aún no hay reconocimientos registrados</p>
                             <p className="mt-2 text-sm text-sub">Cuando el equipo desbloquee insignias aparecerán en esta sección.</p>
                         </div>
                     ) : (

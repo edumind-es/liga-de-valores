@@ -43,7 +43,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { FormSectionCard } from '@/components/workspace/FormSectionCard';
 import { toast } from 'sonner';
-import { getImageUrl } from '@/utils/url';
+import { getTeamLogoUrl } from '@/utils/url';
 import { authenticatedFetch } from '@/api/client';
 
 export default function EditarEquipo() {
@@ -72,8 +72,8 @@ export default function EditarEquipo() {
                 nombre: equipoData.nombre,
                 color_principal: equipoData.color_principal || '#3B82F6',
             });
-            if (equipoData.logo_filename) {
-                setPreviewUrl(getImageUrl(`/static/uploads/${equipoData.logo_filename}`));
+            if (getTeamLogoUrl(equipoData)) {
+                setPreviewUrl(getTeamLogoUrl(equipoData));
             }
         } catch {
             toast.error('Error al cargar los datos');
@@ -130,7 +130,7 @@ export default function EditarEquipo() {
 
             setPreviewUrl(null);
             setLogoFile(null);
-            setEquipo((prev) => prev ? { ...prev, logo_filename: undefined } : prev);
+            setEquipo((prev) => prev ? { ...prev, logo_filename: undefined, logo_url: null } : prev);
             toast.success('Logo eliminado correctamente');
         } catch {
             toast.error('Error al eliminar el logo');
@@ -139,8 +139,8 @@ export default function EditarEquipo() {
 
     const handleCancelPreview = () => {
         setLogoFile(null);
-        if (equipo?.logo_filename) {
-            setPreviewUrl(getImageUrl(`/static/uploads/${equipo.logo_filename}`));
+        if (getTeamLogoUrl(equipo)) {
+            setPreviewUrl(getTeamLogoUrl(equipo));
         } else {
             setPreviewUrl(null);
         }
@@ -162,10 +162,12 @@ export default function EditarEquipo() {
                     const uploadFormData = new FormData();
                     uploadFormData.append('file', logoFile);
 
-                    await authenticatedFetch(`${import.meta.env.VITE_API_URL || '/api/v1'}/equipos/${equipoId}/logo`, {
+                    const respuestaLogo = await authenticatedFetch(`${import.meta.env.VITE_API_URL || '/api/v1'}/equipos/${equipoId}/logo`, {
                         method: 'POST',
                         body: uploadFormData,
                     });
+                    // fetch no lanza con un 4xx/5xx: sin esto se anunciaba éxito aunque el logo se rechazara
+                    if (!respuestaLogo.ok) throw new Error(`Error ${respuestaLogo.status} al subir el logo`);
                     toast.success('Equipo y logo actualizados correctamente');
                 } catch {
                     toast.warning('Equipo actualizado, pero error al subir logo');
@@ -300,7 +302,7 @@ export default function EditarEquipo() {
                                         />
                                     </label>
 
-                                    {equipo.logo_filename && !logoFile && (
+                                    {getTeamLogoUrl(equipo) && !logoFile && (
                                         <Button
                                             type="button"
                                             variant="outline"

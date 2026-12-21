@@ -53,12 +53,12 @@ const AUXILIARY_SLOT_KEYS_BY_FORMAT: Record<RolesPerMatch, AuxiliarySlotKey[]> =
 };
 
 const MATCH_ROLE_OPTIONS = [
-    { code: 'arbitro', label: 'Arbitro', scoring_category: 'arbitraje' },
+    { code: 'arbitro', label: 'Árbitro', scoring_category: 'arbitraje' },
     { code: 'grada_local', label: 'Tutor de grada local', scoring_category: 'grada' },
     { code: 'grada_visitante', label: 'Tutor de grada visitante', scoring_category: 'grada' },
-    { code: 'staff_tecnico', label: 'Staff tecnico', scoring_category: 'staff' },
-    { code: 'staff_tecnico_local', label: 'Staff tecnico local', scoring_category: 'staff' },
-    { code: 'staff_tecnico_visitante', label: 'Staff tecnico visitante', scoring_category: 'staff' },
+    { code: 'staff_tecnico', label: 'Staff técnico', scoring_category: 'staff' },
+    { code: 'staff_tecnico_local', label: 'Staff técnico local', scoring_category: 'staff' },
+    { code: 'staff_tecnico_visitante', label: 'Staff técnico visitante', scoring_category: 'staff' },
     { code: 'cronometrista', label: 'Cronometrista', scoring_category: 'staff' },
     { code: 'delegado', label: 'Delegado', scoring_category: 'staff' },
 ];

@@ -80,7 +80,7 @@ export function TabPortal({
                         <Info className="h-5 w-5 text-sky flex-shrink-0 mt-0.5" />
                         <div className="space-y-2">
                             <p className="text-sm text-ink">
-                                Los estudiantes acceden desde el enlace de invitacion de cada equipo.
+                                Los estudiantes acceden desde el enlace de invitación de cada equipo.
                             </p>
                             <p className="text-xs text-sub">
                                 Comparte ese enlace desde la lista de equipos para que completen rol, compromisos y logo.
@@ -94,7 +94,7 @@ export function TabPortal({
 
                 <div className="rounded-lg border border-lme-border bg-[rgba(28,25,21,0.58)] p-4 flex flex-wrap gap-3 items-start justify-between">
                     <div className="space-y-1">
-                        <Label htmlFor="allow-logo" className="text-ink">Edicion de logo por estudiantes</Label>
+                        <Label htmlFor="allow-logo" className="text-ink">Edición de logo por estudiantes</Label>
                         <p className="text-xs text-sub">
                             Desactivalo para bloquear cambios de logo en el portal de equipos.
                         </p>
@@ -125,7 +125,7 @@ export function TabPortal({
                                 />
                                 <Button variant="secondary" onClick={onAddRole}>
                                     <Plus className="h-4 w-4 mr-1.5" />
-                                    Anadir
+                                    Añadir
                                 </Button>
                             </div>
                         </div>
@@ -173,7 +173,7 @@ export function TabPortal({
                                     <Input
                                         value={newCommitment}
                                         onChange={(event) => setNewCommitment(event.target.value)}
-                                        placeholder="Anadir compromiso para este rol"
+                                        placeholder="Añadir compromiso para este rol"
                                         onKeyDown={(event) => {
                                             if (event.key === 'Enter') {
                                                 event.preventDefault();
@@ -183,13 +183,13 @@ export function TabPortal({
                                     />
                                     <Button variant="secondary" onClick={onAddCommitment}>
                                         <Plus className="h-4 w-4 mr-1.5" />
-                                        Anadir
+                                        Añadir
                                     </Button>
                                 </div>
 
                                 <div className="space-y-2">
                                     {(teamCommitments[selectedRoleForCommitments] || []).length === 0 ? (
-                                        <p className="text-xs text-sub">Este rol todavia no tiene compromisos definidos.</p>
+                                        <p className="text-xs text-sub">Este rol todavía no tiene compromisos definidos.</p>
                                     ) : (
                                         (teamCommitments[selectedRoleForCommitments] || []).map((commitment, index) => (
                                             <div key={`${selectedRoleForCommitments}-${index}`} className="rounded-md border border-lme-border bg-[rgba(32,28,23,0.68)] px-3 py-2 flex items-start justify-between gap-2">

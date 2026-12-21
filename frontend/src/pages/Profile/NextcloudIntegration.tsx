@@ -117,7 +117,7 @@ export default function NextcloudIntegration() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-blue-900">
                     <Cloud className="h-6 w-6" />
-                    Integración con Nextcloud (Boxabalar)
+                    Integración con Nextcloud
                 </CardTitle>
                 <CardDescription>
                     Configura tu nube personal para recibir automáticamente copia de las fichas de los alumnos.
@@ -127,7 +127,7 @@ export default function NextcloudIntegration() {
                 <div className="bg-white p-4 rounded-lg border border-blue-100 shadow-sm text-sm text-gray-600 mb-4">
                     <p className="font-medium text-blue-800 mb-1">🔒 Seguridad y Privacidad</p>
                     <ul className="list-disc pl-5 space-y-1">
-                        <li>Tus credenciales se guardan <strong>cifradas</strong> (encriptación militar AES/Fernet).</li>
+                        <li>Tus credenciales se guardan <strong>cifradas</strong> con Fernet (AES-128).</li>
                         <li>Solo se usan para subir los PDFs de tus ligas.</li>
                         <li>Recomendamos usar una <strong>Contraseña de Aplicación</strong> en lugar de tu clave principal.</li>
                     </ul>
@@ -137,13 +137,13 @@ export default function NextcloudIntegration() {
                     <Label htmlFor="url">URL del Servidor (WebDAV)</Label>
                     <Input
                         id="url"
-                        placeholder="https://boxabalar.edu.xunta.gal/remote.php/dav/files/USUARIO/"
+                        placeholder="https://nube.tucentro.es/remote.php/dav/files/USUARIO/"
                         value={formData.nextcloud_url}
                         onChange={e => setFormData({ ...formData, nextcloud_url: e.target.value })}
                         disabled={isLoading}
                     />
                     <p className="text-xs text-muted-foreground">
-                        Debe ser la ruta WebDAV completa. Para Boxabalar suele terminar en <code>/remote.php/dav/files/TU_USUARIO/</code>
+                        Debe ser la ruta WebDAV completa. Suele terminar en <code>/remote.php/dav/files/TU_USUARIO/</code> (también en Boxabalar, la nube de la Xunta de Galicia).
                     </p>
                 </div>
 

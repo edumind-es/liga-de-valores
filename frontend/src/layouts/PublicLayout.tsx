@@ -39,7 +39,7 @@ export default function PublicLayout() {
                                     Liga EDUmind
                                 </span>
                                 <span className="text-[11px] font-semibold text-[var(--editorial-muted)] tracking-[0.08em] uppercase">
-                                    Espacio Publico y Pedagogico
+                                    Espacio Público y Pedagógico
                                 </span>
                             </div>
                         </div>
@@ -47,10 +47,10 @@ export default function PublicLayout() {
                             <AccessibilityMenu />
                         </div>
                     </div>
-                    <nav className="public-subnav" aria-label="Navegacion publica">
+                    <nav className="public-subnav" aria-label="Navegación pública">
                         <NavLink to="/wiki-juegos">Wiki de juegos</NavLink>
                         <NavLink to="/repositorio-juegos">Repositorio</NavLink>
-                        <NavLink to="/faq">Guia</NavLink>
+                        <NavLink to="/faq">Guía</NavLink>
                         <NavLink to="/pin">Acceso PIN</NavLink>
                     </nav>
                 </div>

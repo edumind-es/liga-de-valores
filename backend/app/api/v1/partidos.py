@@ -60,7 +60,12 @@ from app.services.league_teacher_access import (
     ensure_liga_permission,
     list_accessible_liga_ids,
 )
-from app.services.match_role_schema_service import force_lock_schema, get_or_create_match_role_schema
+from app.services.match_role_schema_service import (
+    force_lock_schema,
+    get_or_create_match_role_schema,
+    normalizar_etiqueta_rol,
+)
+from app.utils.fechas import formato_fecha_hora
 from app.utils.versioning import stable_hash
 
 
@@ -272,6 +277,10 @@ async def update_marcador(
         OPEN_MATCHES,
         forbidden_detail="No tienes permisos para editar este partido",
     )
+
+    # Con el partido finalizado el resultado ya está en la clasificación
+    if partido.finalizado:
+        raise HTTPException(status_code=400, detail="El partido ya está finalizado")
 
     # Control de conflictos
     current_version = partido.marcador_version
@@ -637,6 +646,7 @@ async def export_acta_pdf(
         selectinload(Partido.arbitro),
         selectinload(Partido.tutor_grada_local),
         selectinload(Partido.tutor_grada_visitante),
+        selectinload(Partido.jornada),
         selectinload(Partido.evaluaciones_personalizadas)
     )
     result = await db.execute(query)
@@ -662,7 +672,7 @@ async def export_acta_pdf(
         evaluacion_personalizada = await _build_criterios_con_valores(partido, db)
 
     slot_labels = {
-        "slot_3": "Arbitro",
+        "slot_3": "Árbitro",
         "slot_4": "Tutor de grada local",
         "slot_5": "Tutor de grada visitante",
     }
@@ -670,13 +680,15 @@ async def export_acta_pdf(
     if schema:
         for slot in schema.slots:
             if slot.slot_key in slot_labels and slot.role_label:
-                slot_labels[slot.slot_key] = slot.role_label
+                slot_labels[slot.slot_key] = normalizar_etiqueta_rol(slot.role_label)
     
     # Convertir objeto SQLAlchemy a dict para el servicio
     partido_dict = {
         "id": partido.id,
-        "fecha_hora": partido.fecha_hora.strftime('%d/%m/%Y %H:%M') if partido.fecha_hora else None,
+        "fecha_hora": formato_fecha_hora(partido.fecha_hora) or None,
         "jornada_id": partido.jornada_id,
+        "jornada_nombre": partido.jornada.nombre if partido.jornada else None,
+        "jornada_numero": partido.jornada.numero if partido.jornada else None,
         "tipo_deporte": {
             "nombre": partido.tipo_deporte.nombre,
             "tipo_marcador": partido.tipo_deporte.tipo_marcador
@@ -974,7 +986,7 @@ async def generate_partido_pin(
             break
 
     if pin is None:
-        raise HTTPException(status_code=500, detail="No se pudo generar un PIN unico, reintenta")
+        raise HTTPException(status_code=500, detail="No se pudo generar un PIN único, reintenta")
 
     partido.pin = pin
     partido.pin_valid_from = datetime.now(timezone.utc)
@@ -1051,7 +1063,7 @@ async def export_pines_calendario(
     # Serializar a lista de dicts
     partidos_data = []
     for p in partidos:
-        fecha_str = p.fecha_hora.strftime("%d/%m/%Y %H:%M") if p.fecha_hora else ""
+        fecha_str = formato_fecha_hora(p.fecha_hora)
         partidos_data.append({
             "jornada_nombre": p.jornada.nombre if p.jornada else "Sin jornada",
             "fecha_hora": fecha_str,

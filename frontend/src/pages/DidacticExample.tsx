@@ -216,7 +216,7 @@ export default function DidacticExample() {
                                 title="Puzzle de Aronson (Jigsaw)"
                                 desc={
                                     <span>
-                                        Tecnica de interdependencia. Los equipos se dividen en <strong>"Grupos de Expertos"</strong> (ej. uno aprende reglamento, otro técnica). Luego vuelven a su equipo base para enseñar al resto. Todos son necesarios para el éxito del grupo.
+                                        Técnica de interdependencia. Los equipos se dividen en <strong>"Grupos de Expertos"</strong> (ej. uno aprende reglamento, otro técnica). Luego vuelven a su equipo base para enseñar al resto. Todos son necesarios para el éxito del grupo.
                                     </span>
                                 }
                             />

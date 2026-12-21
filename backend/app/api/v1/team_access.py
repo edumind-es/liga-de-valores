@@ -225,7 +225,7 @@ async def join_team(
     if rol not in roles_disponibles:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Rol no valido para esta liga",
+            detail="Rol no válido para esta liga",
         )
 
     commitments_catalog = liga.team_commitments if liga.team_commitments else {}

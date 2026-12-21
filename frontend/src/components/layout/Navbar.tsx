@@ -161,9 +161,9 @@ export function Navbar() {
                     <div id="mobile-primary-nav" className="flex flex-col gap-3 w-full">
                         {isAuthenticated ? (
                             <>
-                                {renderDomainGroup(t('nav.groupManage', 'Gestion'), domainLinks.manage)}
+                                {renderDomainGroup(t('nav.groupManage', 'Gestión'), domainLinks.manage)}
                                 {renderDomainGroup(t('nav.groupContent', 'Contenido'), domainLinks.content)}
-                                {renderDomainGroup(t('nav.groupAdmin', 'Administracion'), domainLinks.admin, true)}
+                                {renderDomainGroup(t('nav.groupAdmin', 'Administración'), domainLinks.admin, true)}
                             </>
                         ) : (
                             <section className="flex flex-col lg:flex-row gap-1 w-full lg:w-auto">
@@ -280,7 +280,7 @@ export function Navbar() {
                                                 variant="ghost"
                                                 size="sm"
                                                 className={`nav-link flex items-center gap-1.5 ${adminActive ? 'active' : ''}`}
-                                                aria-label={t('nav.groupAdmin', 'Administracion')}
+                                                aria-label={t('nav.groupAdmin', 'Administración')}
                                             >
                                                 <Layers3 className="h-4 w-4" aria-hidden="true" />
                                                 <span>{t('nav.groupAdmin', 'Admin')}</span>

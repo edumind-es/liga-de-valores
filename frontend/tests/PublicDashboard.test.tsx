@@ -85,7 +85,7 @@ describe('PublicDashboard', () => {
 
     expect(await screen.findByRole('heading', { name: 'Liga Horizonte' })).toBeInTheDocument()
     expect(screen.getByText('Equipo Norte')).toBeInTheDocument()
-    expect(screen.getByText('Tabla de clasificacion')).toBeInTheDocument()
+    expect(screen.getByText('Tabla de clasificación')).toBeInTheDocument()
     expect(dashboardMocks.getLiga).toHaveBeenCalledWith(42, 'public-token')
   })
 })

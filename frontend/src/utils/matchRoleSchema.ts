@@ -47,7 +47,7 @@ const DEFAULT_SLOT_META: Record<MatchRoleSlotKey, MatchRoleSlot> = {
         slot_key: 'slot_3',
         slot_order: 3,
         role_code: 'arbitro',
-        role_label: 'Arbitro',
+        role_label: 'Árbitro',
         scoring_category: 'arbitraje',
         is_required: true,
         evaluation_enabled: true,
@@ -89,6 +89,19 @@ export function getActiveAuxiliarySlots(schema?: MatchRoleSchema | null): Auxili
     return AUXILIARY_SLOT_KEYS_BY_FORMAT[getRolesPerMatch(schema)];
 }
 
+// Etiquetas que se guardaron sin tilde en ligas ya creadas: se corrigen al mostrarlas
+const LEGACY_ROLE_LABELS: Record<string, string> = {
+    Arbitro: 'Árbitro',
+    'Staff tecnico': 'Staff técnico',
+    'Staff tecnico local': 'Staff técnico local',
+    'Staff tecnico visitante': 'Staff técnico visitante',
+};
+
+export function normalizeRoleLabel(label: string): string {
+    const limpio = label.trim();
+    return LEGACY_ROLE_LABELS[limpio] ?? limpio;
+}
+
 export function getSlotRoleMeta(schema: MatchRoleSchema | null | undefined, slotKey: MatchRoleSlotKey): MatchRoleSlot {
     const fromSchema = schema?.slots?.find((slot) => slot.slot_key === slotKey);
     if (!fromSchema) {
@@ -98,7 +111,7 @@ export function getSlotRoleMeta(schema: MatchRoleSchema | null | undefined, slot
     return {
         ...DEFAULT_SLOT_META[slotKey],
         ...fromSchema,
-        role_label: (fromSchema.role_label || DEFAULT_SLOT_META[slotKey].role_label).trim(),
+        role_label: normalizeRoleLabel(fromSchema.role_label || DEFAULT_SLOT_META[slotKey].role_label),
     };
 }
 
@@ -120,7 +133,7 @@ export function getCategoryDisplayLabel(
     categoria: CategoriaEvaluacion,
     schema: MatchRoleSchema | null | undefined
 ): string {
-    if (categoria === 'arbitro') return getSlotRoleLabel(schema, 'slot_3', 'Arbitro');
+    if (categoria === 'arbitro') return getSlotRoleLabel(schema, 'slot_3', 'Árbitro');
     if (categoria === 'grada_local') return getSlotRoleLabel(schema, 'slot_4', 'Rol local de apoyo');
     if (categoria === 'grada_visitante') return getSlotRoleLabel(schema, 'slot_5', 'Rol visitante de apoyo');
     if (categoria === 'jugador') return 'Jugador';

@@ -68,10 +68,10 @@ export function TabAcceso({
                 <CardHeader className={SETTINGS_HEADER_CLASSNAME}>
                     <CardTitle className="flex items-center gap-2">
                         <Lock className="h-5 w-5 text-mint" />
-                        Acceso publico por PIN
+                        Acceso público por PIN
                     </CardTitle>
                     <CardDescription>
-                        Genera un PIN para habilitar el acceso del alumnado a la vista publica.
+                        Genera un PIN para habilitar el acceso del alumnado a la vista pública.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -103,14 +103,14 @@ export function TabAcceso({
                     </div>
 
                     <div className="space-y-2">
-                        <Label>Enlace de acceso publico</Label>
+                        <Label>Enlace de acceso público</Label>
                         <div className="grid gap-2 md:grid-cols-[1fr_auto_auto]">
                             <code className="rounded-md border border-lme-border bg-[rgba(24,22,18,0.78)] px-3 py-2 text-xs text-ink overflow-x-auto">
                                 {publicLoginUrl}
                             </code>
                             <Button
                                 variant="outline"
-                                onClick={() => onCopy(publicLoginUrl, 'Enlace publico')}
+                                onClick={() => onCopy(publicLoginUrl, 'Enlace público')}
                                 disabled={!hasPublicPin}
                             >
                                 <Copy className="h-4 w-4 mr-2" />
@@ -126,7 +126,7 @@ export function TabAcceso({
                             </Button>
                         </div>
                         <p className="text-xs text-sub">
-                            Sin PIN activo, el alumnado no podra iniciar sesion en la vista publica.
+                            Sin PIN activo, el alumnado no podrá iniciar sesión en la vista pública.
                         </p>
                     </div>
                 </CardContent>
@@ -136,7 +136,7 @@ export function TabAcceso({
                 <CardHeader className={SETTINGS_HEADER_CLASSNAME}>
                     <CardTitle className="flex items-center gap-2">
                         <Send className="h-5 w-5 text-mint" />
-                        Recepcion de fichas de juego
+                        Recepción de fichas de juego
                     </CardTitle>
                     <CardDescription>
                         Define correo e idioma para los envios del generador de fichas.
@@ -209,7 +209,7 @@ export function TabAcceso({
                             </Button>
                         </div>
                         <p className="text-xs text-sub">
-                            Configura primero un email de recepcion para activar este flujo.
+                            Configura primero un email de recepción para activar este flujo.
                         </p>
                     </div>
                 </CardContent>

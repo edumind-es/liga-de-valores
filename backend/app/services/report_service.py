@@ -20,12 +20,15 @@ import csv
 import io
 import os
 from datetime import datetime
+from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
+from app.utils.fechas import FORMATO_FECHA_HORA, ahora_local
 
 # Rutas de logos (idénticas a pdf_generator.py y team_contract_pdf.py)
 _CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -221,7 +224,7 @@ class ReportService:
             spaceAfter=20
         )
         elements.append(Paragraph(f"Clasificación - {liga_nombre}", title_style))
-        elements.append(Paragraph(f"Generado el: {datetime.now().strftime('%d/%m/%Y %H:%M')}", styles['Normal']))
+        elements.append(Paragraph(f"Generado el: {ahora_local().strftime(FORMATO_FECHA_HORA)}", styles['Normal']))
         elements.append(Spacer(1, 20))
         
         # Table Data
@@ -270,29 +273,56 @@ class ReportService:
         doc = SimpleDocTemplate(buffer, pagesize=A4)
         elements = []
         styles = getSampleStyleSheet()
-        
+
+        # Estilos de celda: con Paragraph el texto largo salta de línea
+        # en vez de montarse sobre la columna de al lado
+        celda = ParagraphStyle('ActaCelda', parent=styles['Normal'], fontSize=10, leading=12)
+        celda_centro = ParagraphStyle('ActaCeldaCentro', parent=celda, alignment=TA_CENTER)
+        equipo_style = ParagraphStyle(
+            'ActaEquipo', parent=styles['Normal'], fontName='Helvetica-Bold',
+            fontSize=14, leading=17, alignment=TA_CENTER,
+        )
+
+        def texto(valor) -> str:
+            """Valor de evaluación para la tabla: «-» si todavía no se ha evaluado."""
+            return "-" if valor is None else str(valor)
+
+        def fila(criterio: str, local, visitante) -> list:
+            # escape(): un nombre con «&» o «<» rompería el marcado de Paragraph
+            return [
+                Paragraph(escape(criterio), celda),
+                Paragraph(escape(texto(local)), celda_centro),
+                Paragraph(escape(texto(visitante)), celda_centro),
+            ]
+
         # Title
-        elements.append(Paragraph(f"Acta de Partido - {partido['tipo_deporte']['nombre']}", styles['Heading1']))
+        elements.append(Paragraph(escape(f"Acta de Partido - {partido['tipo_deporte']['nombre']}"), styles['Heading1']))
         elements.append(Spacer(1, 10))
-        
-        # Info
+
+        # Info: la jornada se identifica por su nombre o número, nunca por el id interno
         elements.append(Paragraph(f"Fecha: {partido['fecha_hora'] or 'Pendiente'}", styles['Normal']))
-        elements.append(Paragraph(f"Jornada: {partido['jornada_id']}", styles['Normal']))
+        jornada_nombre = partido.get('jornada_nombre')
+        jornada_numero = partido.get('jornada_numero')
+        if jornada_nombre:
+            elements.append(Paragraph(escape(f"Jornada: {jornada_nombre}"), styles['Normal']))
+        elif jornada_numero is not None:
+            elements.append(Paragraph(f"Jornada: {jornada_numero}", styles['Normal']))
         elements.append(Spacer(1, 20))
-        
+
         # Score (marcador deportivo real + puntos de clasificación)
         marcador_local = partido.get('marcador_local', partido.get('puntos_local', 0))
         marcador_visitante = partido.get('marcador_visitante', partido.get('puntos_visitante', 0))
 
         score_data = [
-            [partido['equipo_local']['nombre'], "VS", partido['equipo_visitante']['nombre']],
+            [Paragraph(escape(partido['equipo_local']['nombre']), equipo_style), "VS", Paragraph(escape(partido['equipo_visitante']['nombre']), equipo_style)],
             [str(marcador_local), "-", str(marcador_visitante)],
             [f"Clasificación: {partido['puntos_local']}", "", f"Clasificación: {partido['puntos_visitante']}"],
         ]
-        
+
         score_table = Table(score_data, colWidths=[200, 50, 200])
         score_table.setStyle(TableStyle([
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('FONTSIZE', (0, 0), (-1, -1), 14),
             ('FONTSIZE', (0, 1), (-1, 1), 24), # Big score
             ('FONTSIZE', (0, 2), (-1, 2), 10),
@@ -301,19 +331,34 @@ class ReportService:
         ]))
         elements.append(score_table)
         elements.append(Spacer(1, 30))
-        
+
         modo_eval = partido.get('modo_evaluacion', 'clasico')
-        slot_3_label = partido.get('slot_3_label') or 'Arbitro'
+        slot_3_label = partido.get('slot_3_label') or 'Árbitro'
         slot_4_label = partido.get('slot_4_label') or 'Tutor de grada local'
         slot_5_label = partido.get('slot_5_label') or 'Tutor de grada visitante'
-        grada_local_nombre = partido.get('grada_local_nombre') or 'Sin asignar'
-        grada_visitante_nombre = partido.get('grada_visitante_nombre') or 'Sin asignar'
+        grada_local_nombre = partido.get('grada_local_nombre')
+        grada_visitante_nombre = partido.get('grada_visitante_nombre')
+        arbitro_nombre = partido.get('arbitro_nombre')
+
+        estilo_tabla = TableStyle([
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ])
+        anchos = [260, 95, 95]
+
+        def roles_de_apoyo() -> None:
+            """Quién ocupó cada rol de apoyo; los roles sin equipo no se listan."""
+            if grada_local_nombre:
+                elements.append(Paragraph(escape(f"{slot_4_label}: {grada_local_nombre}"), styles['Normal']))
+            if grada_visitante_nombre:
+                elements.append(Paragraph(escape(f"{slot_5_label}: {grada_visitante_nombre}"), styles['Normal']))
 
         # Evaluación educativa
         elements.append(Paragraph("Evaluación Educativa", styles['Heading2']))
 
         if modo_eval == 'personalizado' and partido.get('evaluacion_personalizada'):
-            eval_data = [["Criterio", "Local", "Visitante"]]
+            eval_data = [fila("Criterio", "Local", "Visitante")]
             for criterio in partido.get('evaluacion_personalizada', []):
                 nombre = criterio.get('nombre', 'Criterio')
                 valor = criterio.get('valor')
@@ -330,65 +375,47 @@ class ReportService:
                     local_val = valor
                     visitante_val = valor
 
-                eval_data.append([
-                    str(nombre),
-                    "-" if local_val is None else str(local_val),
-                    "-" if visitante_val is None else str(visitante_val),
-                ])
+                eval_data.append(fila(str(nombre), local_val, visitante_val))
 
-            eval_table = Table(eval_data, colWidths=[260, 70, 70])
-            eval_table.setStyle(TableStyle([
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-                ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
-            ]))
+            eval_table = Table(eval_data, colWidths=anchos)
+            eval_table.setStyle(estilo_tabla)
             elements.append(eval_table)
             elements.append(Spacer(1, 10))
 
             resumen_data = [
-                ["Resumen Educativo", "Local", "Visitante"],
-                ["Puntos educativos (calculados)", str(partido.get('puntos_juego_limpio_local', 0)), str(partido.get('puntos_juego_limpio_visitante', 0))],
-                [f"Puntos {slot_4_label}/{slot_5_label} (total)", str(partido.get('puntos_grada_local', 0)), str(partido.get('puntos_grada_visitante', 0))],
+                fila("Resumen Educativo", "Local", "Visitante"),
+                fila("Puntos educativos (calculados)", partido.get('puntos_juego_limpio_local', 0), partido.get('puntos_juego_limpio_visitante', 0)),
+                fila("Puntos de grada (total)", partido.get('puntos_grada_local', 0), partido.get('puntos_grada_visitante', 0)),
             ]
-            resumen_table = Table(resumen_data, colWidths=[260, 70, 70])
-            resumen_table.setStyle(TableStyle([
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-                ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
-            ]))
+            resumen_table = Table(resumen_data, colWidths=anchos)
+            resumen_table.setStyle(estilo_tabla)
             elements.append(resumen_table)
             elements.append(Spacer(1, 8))
-            elements.append(Paragraph(f"{slot_4_label} evaluado por: {grada_local_nombre}", styles['Normal']))
-            elements.append(Paragraph(f"{slot_5_label} evaluado por: {grada_visitante_nombre}", styles['Normal']))
+            roles_de_apoyo()
         else:
             eval_data = [
-                ["Criterio", "Local", "Visitante"],
-                ["Juego Limpio (puntos)", str(partido.get('puntos_juego_limpio_local', 0)), str(partido.get('puntos_juego_limpio_visitante', 0))],
-                [f"{slot_4_label}/{slot_5_label} (Animación)", str(partido.get('grada_animar_local', 0)), str(partido.get('grada_animar_visitante', 0))],
-                [f"{slot_4_label}/{slot_5_label} (Respeto)", str(partido.get('grada_respeto_local', 0)), str(partido.get('grada_respeto_visitante', 0))],
-                [f"{slot_4_label}/{slot_5_label} (Participación)", str(partido.get('grada_participacion_local', 0)), str(partido.get('grada_participacion_visitante', 0))],
-                [f"Puntos {slot_4_label}/{slot_5_label} (total)", str(partido.get('puntos_grada_local', 0)), str(partido.get('puntos_grada_visitante', 0))],
+                fila("Criterio", "Local", "Visitante"),
+                fila("Juego limpio (puntos)", partido.get('puntos_juego_limpio_local', 0), partido.get('puntos_juego_limpio_visitante', 0)),
+                fila("Grada: animación", partido.get('grada_animar_local'), partido.get('grada_animar_visitante')),
+                fila("Grada: respeto", partido.get('grada_respeto_local'), partido.get('grada_respeto_visitante')),
+                fila("Grada: participación", partido.get('grada_participacion_local'), partido.get('grada_participacion_visitante')),
+                fila("Puntos de grada (total)", partido.get('puntos_grada_local', 0), partido.get('puntos_grada_visitante', 0)),
             ]
 
-            eval_table = Table(eval_data, colWidths=[200, 100, 100])
-            eval_table.setStyle(TableStyle([
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-                ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
-            ]))
+            eval_table = Table(eval_data, colWidths=anchos)
+            eval_table.setStyle(estilo_tabla)
             elements.append(eval_table)
             elements.append(Spacer(1, 8))
-            elements.append(Paragraph(f"{slot_4_label} evaluado por: {grada_local_nombre}", styles['Normal']))
-            elements.append(Paragraph(f"{slot_5_label} evaluado por: {grada_visitante_nombre}", styles['Normal']))
+            roles_de_apoyo()
 
-            arbitro_nombre = partido.get('arbitro_nombre') or '-'
-            arbitro_media = partido.get('arbitro_media')
-            arbitro_media_txt = '-' if arbitro_media is None else f"{arbitro_media:.2f}"
-            puntos_arbitro = partido.get('puntos_arbitro', 0)
-            elements.append(Spacer(1, 10))
-            elements.append(Paragraph(f"{slot_3_label}: {arbitro_nombre}", styles['Normal']))
-            elements.append(Paragraph(f"Evaluación {slot_3_label} (media): {arbitro_media_txt}", styles['Normal']))
-            elements.append(Paragraph(f"Puntos {slot_3_label}: {puntos_arbitro}", styles['Normal']))
+            if arbitro_nombre:
+                arbitro_media = partido.get('arbitro_media')
+                arbitro_media_txt = '-' if arbitro_media is None else f"{arbitro_media:.2f}"
+                puntos_arbitro = partido.get('puntos_arbitro', 0)
+                elements.append(Spacer(1, 10))
+                elements.append(Paragraph(escape(f"{slot_3_label}: {arbitro_nombre}"), styles['Normal']))
+                elements.append(Paragraph(escape(f"Evaluación de {slot_3_label} (media): {arbitro_media_txt}"), styles['Normal']))
+                elements.append(Paragraph(escape(f"Puntos de {slot_3_label}: {puntos_arbitro}"), styles['Normal']))
 
         doc.build(elements)
         return buffer.getvalue()
@@ -443,7 +470,7 @@ class ReportService:
 
         # ── Cabecera EDUmind ────────────────────────────────────────────
         subtitulo = (
-            f"Generado el {datetime.now().strftime('%d/%m/%Y %H:%M')}"
+            f"Generado el {ahora_local().strftime(FORMATO_FECHA_HORA)}"
             f"  ·  {len(partidos)} partido(s)"
             f"  ·  Documento de uso interno docente"
         )
@@ -601,7 +628,7 @@ class ReportService:
 
         # ── Cabecera EDUmind ────────────────────────────────────────────
         subtitulo = (
-            f"Generado el {datetime.now().strftime('%d/%m/%Y %H:%M')}"
+            f"Generado el {ahora_local().strftime(FORMATO_FECHA_HORA)}"
             f"  ·  {len(partidos)} partido(s)"
             f"  ·  Datos para análisis estadístico en clase"
         )
