@@ -26,7 +26,16 @@ interface ValuesRadarChartProps {
     }[];
 }
 
+// Techo «redondo» para el eje: 4 → 4, 7 → 10, 23 → 25, 130 → 150
+function techoEscala(maximo: number): number {
+    if (maximo <= 5) return Math.max(1, Math.ceil(maximo));
+    const paso = maximo <= 50 ? 5 : maximo <= 200 ? 25 : 100;
+    return Math.ceil(maximo / paso) * paso;
+}
+
 export function ValuesRadarChart({ data }: ValuesRadarChartProps) {
+    const techo = techoEscala(Math.max(0, ...data.map((item) => Number(item.A) || 0)));
+
     return (
         <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -38,7 +47,9 @@ export function ValuesRadarChart({ data }: ValuesRadarChartProps) {
                     />
                     <PolarRadiusAxis
                         angle={30}
-                        domain={[0, 150]}
+                        domain={[0, techo]}
+                        tickCount={Math.min(techo, 5) + 1}
+                        allowDecimals={false}
                         tick={{ fill: 'rgba(150,170,199,0.72)', fontSize: 11 }}
                         axisLine={false}
                     />

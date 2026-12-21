@@ -153,7 +153,7 @@ export default function EquipoAnalytics() {
                 eyebrow="Detalle de equipo"
             >
                 <Badge variant="outline">{liga.nombre}</Badge>
-                <Badge variant="secondary">{totalMatches} partidos</Badge>
+                <Badge variant="secondary">{totalMatches} {totalMatches === 1 ? 'partido' : 'partidos'}</Badge>
             </PageHeader>
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">

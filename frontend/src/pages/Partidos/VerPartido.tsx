@@ -595,6 +595,8 @@ export default function VerPartido() {
 
     const handleMarcadorUpdate = useCallback((updates: Record<string, unknown>) => {
         if (!partido) return;
+        // El resultado de un partido finalizado ya está en la clasificación
+        if (partido.finalizado) return;
         const mergedMarcador = { ...marcadorRef.current, ...updates };
         marcadorRef.current = mergedMarcador;
         pendingMarcadorRef.current = mergedMarcador;
@@ -912,7 +914,7 @@ export default function VerPartido() {
             {!partido.finalizado && (
                 <Card className="mb-6 border-sky/30 bg-sky/10">
                     <CardContent className="p-4">
-                        <p className="text-sm font-medium text-sky-100">
+                        <p className="text-sm font-medium text-ink">
                             El marcador y la evaluación se guardan en tiempo real, pero la clasificación y el acta final se consolidan al pulsar "Finalizar Partido".
                         </p>
                     </CardContent>
@@ -936,14 +938,25 @@ export default function VerPartido() {
 
             {/* Sport-Specific Scoreboard with Timer */}
             <div className="mb-8">
-                <ScoreboardDisplay
-                    tipo={partido.tipo_deporte.tipo_marcador}
-                    marcador={marcador}
-                    config={partido.tipo_deporte.config ?? undefined}
-                    onUpdate={handleMarcadorUpdate}
-                    equipoLocalNombre={partido.equipo_local.nombre}
-                    equipoVisitanteNombre={partido.equipo_visitante.nombre}
-                />
+                {partido.finalizado && (
+                    <p className="mb-3 rounded-md border border-lme-border bg-[rgba(30,27,22,0.74)] px-4 py-3 text-sm text-sub" role="status">
+                        Partido finalizado: el marcador queda cerrado y ya no se puede modificar.
+                    </p>
+                )}
+                {/* fieldset disabled desactiva de una vez todos los botones del marcador y del cronómetro */}
+                <fieldset
+                    disabled={partido.finalizado}
+                    className="min-w-0 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40"
+                >
+                    <ScoreboardDisplay
+                        tipo={partido.tipo_deporte.tipo_marcador}
+                        marcador={marcador}
+                        config={partido.tipo_deporte.config ?? undefined}
+                        onUpdate={handleMarcadorUpdate}
+                        equipoLocalNombre={partido.equipo_local.nombre}
+                        equipoVisitanteNombre={partido.equipo_visitante.nombre}
+                    />
+                </fieldset>
             </div>
 
             <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'marcador' | 'evaluacion' | 'notas')} className="space-y-4">

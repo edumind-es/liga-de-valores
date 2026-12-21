@@ -162,10 +162,12 @@ export default function EditarEquipo() {
                     const uploadFormData = new FormData();
                     uploadFormData.append('file', logoFile);
 
-                    await authenticatedFetch(`${import.meta.env.VITE_API_URL || '/api/v1'}/equipos/${equipoId}/logo`, {
+                    const respuestaLogo = await authenticatedFetch(`${import.meta.env.VITE_API_URL || '/api/v1'}/equipos/${equipoId}/logo`, {
                         method: 'POST',
                         body: uploadFormData,
                     });
+                    // fetch no lanza con un 4xx/5xx: sin esto se anunciaba éxito aunque el logo se rechazara
+                    if (!respuestaLogo.ok) throw new Error(`Error ${respuestaLogo.status} al subir el logo`);
                     toast.success('Equipo y logo actualizados correctamente');
                 } catch {
                     toast.warning('Equipo actualizado, pero error al subir logo');
