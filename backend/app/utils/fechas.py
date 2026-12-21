@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 
 from app.config import settings
 
+FORMATO_FECHA = "%d/%m/%Y"
 FORMATO_FECHA_HORA = "%d/%m/%Y %H:%M"
 
 
@@ -37,10 +38,24 @@ def a_hora_local(fecha: datetime) -> datetime:
     return fecha.astimezone(ZoneInfo(settings.APP_TIMEZONE))
 
 
+def tiene_hora(fecha: datetime) -> bool:
+    """False si la fecha es un «día sin hora».
+
+    Una jornada solo tiene día (se guarda a medianoche UTC) y los partidos
+    generados desde ella heredan esa fecha: no hay una hora real que mostrar.
+    """
+    if fecha.tzinfo is not None:
+        fecha = fecha.astimezone(timezone.utc)
+    return (fecha.hour, fecha.minute, fecha.second) != (0, 0, 0)
+
+
 def formato_fecha_hora(fecha: datetime | None, vacio: str = "") -> str:
-    """«15/01/2027 10:00» en hora local, o `vacio` si no hay fecha."""
+    """«15/01/2027 10:00» en hora local; solo «15/01/2027» si es un día sin hora."""
     if fecha is None:
         return vacio
+    if not tiene_hora(fecha):
+        # El día se lee en UTC, que es como se guardó
+        return fecha.strftime(FORMATO_FECHA)
     return a_hora_local(fecha).strftime(FORMATO_FECHA_HORA)
 
 

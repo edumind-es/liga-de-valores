@@ -30,9 +30,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Equipo, Jornada, Liga, Partido, PendingAction, TipoDeporte
+from app.models.game_submission import GameSubmission
 from app.services.image_service import ImageService
 from app.services.report_service import ReportService
 from app.tests.utils.utils import authentication_token_from_email, create_random_user
+from app.utils import dibujos
 from app.utils.fechas import formato_fecha_hora
 
 
@@ -266,6 +268,9 @@ def test_fechas_de_documentos_en_hora_local():
     # Las fechas sin zona vienen de la BD en UTC
     assert formato_fecha_hora(datetime(2027, 1, 15, 9, 0)) == "15/01/2027 10:00"
     assert formato_fecha_hora(None) == ""
+    # Partido que hereda el día de su jornada (medianoche UTC): día sin hora inventada
+    assert formato_fecha_hora(datetime(2027, 1, 15, 0, 0, tzinfo=timezone.utc)) == "15/01/2027"
+    assert formato_fecha_hora(datetime(2027, 6, 15, 0, 0)) == "15/06/2027"
 
 
 def test_acta_pdf_muestra_la_jornada_y_no_inventa_valores():
@@ -299,3 +304,39 @@ def test_acta_pdf_muestra_la_jornada_y_no_inventa_valores():
     assert "None" not in texto         # criterios sin evaluar
     assert "Sin asignar" not in texto  # roles que el formato del partido no usa
     assert "Tutor de grada local: Tortugas" in texto
+
+
+# ── Dibujos de las fichas de juego ────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_dibujo_de_ficha_con_ruta_antigua_se_sirve(client: AsyncClient, session: AsyncSession, tmp_path, monkeypatch):
+    """Las fichas anteriores a Docker guardan una ruta que ya no existe; el fichero sigue en la carpeta."""
+    monkeypatch.setattr(dibujos, "GRAPHICS_PATH", str(tmp_path))
+    (tmp_path / "campo.png").write_bytes(_png())
+
+    con_dibujo = GameSubmission(
+        token_hash="ficha-ruta-antigua", title="Tres en raya", is_public=True,
+        representacion_grafica="/var/www/servidor-antiguo/static/submissions/graphics/campo.png",
+    )
+    sin_fichero = GameSubmission(
+        token_hash="ficha-dibujo-perdido", title="Pilla-pilla", is_public=True,
+        representacion_grafica="/app/static/submissions/graphics/perdido.png",
+    )
+    session.add_all([con_dibujo, sin_fichero])
+    await session.commit()
+    await session.refresh(con_dibujo)
+    await session.refresh(sin_fichero)
+
+    imagen = await client.get(f"/api/v1/game-resources/wiki/{con_dibujo.id}/graphics")
+    assert imagen.status_code == 200
+    assert imagen.headers["content-type"] == "image/png"
+    assert imagen.content == _png()
+
+    ficha = await client.get(f"/api/v1/game-resources/wiki/{con_dibujo.id}")
+    assert ficha.json()["has_graphics"] is True
+
+    # Sin fichero no se anuncia un dibujo: la ficha no enseña una imagen rota
+    ficha_perdida = await client.get(f"/api/v1/game-resources/wiki/{sin_fichero.id}")
+    assert ficha_perdida.json()["has_graphics"] is False
+    assert (await client.get(f"/api/v1/game-resources/wiki/{sin_fichero.id}/graphics")).status_code == 404

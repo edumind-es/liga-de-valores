@@ -328,6 +328,7 @@ export default function ListaJornadas() {
                         <div className="grid gap-2">
                             <Label htmlFor="sport">Deporte</Label>
                             <SearchableSelect
+                                inline
                                 value={selectedSport}
                                 onValueChange={setSelectedSport}
                                 placeholder="Selecciona un deporte"
