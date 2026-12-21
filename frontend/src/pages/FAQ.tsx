@@ -26,8 +26,8 @@ export default function FAQ() {
     return (
         <PublicEditorialShell
             title="Preguntas frecuentes"
-            eyebrow="Guia de uso y contexto"
-            description="Resumen claro de acceso, filosofia del proyecto y recursos utiles para docentes, alumnado y comunidad."
+            eyebrow="Guía de uso y contexto"
+            description="Resumen claro de acceso, filosofía del proyecto y recursos útiles para docentes, alumnado y comunidad."
             actions={(
                 <div className="flex flex-wrap gap-2">
                     <Button asChild variant="editorialOutline">
@@ -53,15 +53,15 @@ export default function FAQ() {
                             Que es Liga EDUmind
                         </CardTitle>
                         <CardDescription className="text-[var(--editorial-muted)]">
-                            Plataforma de gestion de ligas escolares con foco en juego, valores y evaluacion competencial.
+                            Plataforma de gestión de ligas escolares con foco en juego, valores y evaluación competencial.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm leading-relaxed text-[var(--editorial-ink)]">
                         <p>
-                            Liga EDUmind no solo cuenta resultados deportivos: integra roles de equipo, seguimiento educativo y dinamicas de aula.
+                            Liga EDUmind no solo cuenta resultados deportivos: integra roles de equipo, seguimiento educativo y dinámicas de aula.
                         </p>
                         <p>
-                            Forma parte del ecosistema EDUmind, de Luis Vilela Acuña, para llevar la Educacion Fisica a experiencias mas narrativas, accesibles y reutilizables.
+                            Forma parte del ecosistema EDUmind, de Luis Vilela Acuña, para llevar la Educación Física a experiencias más narrativas, accesibles y reutilizables.
                         </p>
                     </CardContent>
                 </Card>
@@ -73,12 +73,12 @@ export default function FAQ() {
                             Es gratuito
                         </CardTitle>
                         <CardDescription className="text-[var(--editorial-muted)]">
-                            Uso abierto para centros y profesorado, con soporte comunitario y donacion voluntaria.
+                            Uso abierto para centros y profesorado, con soporte comunitario y donación voluntaria.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm leading-relaxed text-[var(--editorial-ink)]">
                         <p>
-                            Si, la plataforma es gratuita y de codigo abierto. La donacion solo ayuda a sostener infraestructura y mejoras, nunca desbloquea funciones basicas.
+                            Sí, la plataforma es gratuita y de código abierto. La donación solo ayuda a sostener infraestructura y mejoras, nunca desbloquea funciones básicas.
                         </p>
                         <Button asChild variant="editorialOutline">
                             <a href="https://donar.edumind.es" target="_blank" rel="noopener noreferrer">
@@ -92,10 +92,10 @@ export default function FAQ() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-3 text-[var(--editorial-ink)]">
                             <Share2 className="h-6 w-6 text-[#315b9a]" />
-                            Como participar
+                            Cómo participar
                         </CardTitle>
                         <CardDescription className="text-[var(--editorial-muted)]">
-                            Dos caminos principales: uso docente en aula y colaboracion abierta con la comunidad.
+                            Dos caminos principales: uso docente en aula y colaboración abierta con la comunidad.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-5 text-sm leading-relaxed text-[var(--editorial-ink)] md:grid-cols-2">
@@ -103,8 +103,8 @@ export default function FAQ() {
                             <h3 className="font-semibold text-[var(--editorial-ink)]">Para docentes</h3>
                             <ul className="list-disc space-y-2 pl-5 text-[var(--editorial-muted)]">
                                 <li>Crea ligas para tus grupos y cursos.</li>
-                                <li>Gestiona equipos, jornadas, clasificaciones y evaluacion.</li>
-                                <li>Comparte paneles publicos sin exponer administracion interna.</li>
+                                <li>Gestiona equipos, jornadas, clasificaciones y evaluación.</li>
+                                <li>Comparte paneles públicos sin exponer administración interna.</li>
                             </ul>
                         </div>
                         <div className="space-y-3 rounded-xl border border-[var(--editorial-border)] bg-[#f8fbff] p-4">
@@ -125,15 +125,15 @@ export default function FAQ() {
                             Recursos didacticos reales
                         </CardTitle>
                         <CardDescription className="text-[var(--editorial-muted)]">
-                            Un ejemplo completo para ver como aterriza la metodologia en una unidad concreta.
+                            Un ejemplo completo para ver cómo aterriza la metodología en una unidad concreta.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-4 text-sm leading-relaxed text-[var(--editorial-ink)] md:flex-row md:items-center md:justify-between">
                         <p className="max-w-3xl">
-                            Hemos preparado una unidad de ejemplo basada en el Modelo de Educacion Deportiva y Aprendizaje Cooperativo para que puedas traducir la teoria a una implementacion real dentro de Liga EDUmind.
+                            Hemos preparado una unidad de ejemplo basada en el Modelo de Educación Deportiva y Aprendizaje Cooperativo para que puedas traducir la teoría a una implementación real dentro de Liga EDUmind.
                         </p>
                         <Button asChild>
-                            <Link to="/ejemplo-didactico">Ver unidad didactica</Link>
+                            <Link to="/ejemplo-didactico">Ver unidad didáctica</Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -145,7 +145,7 @@ export default function FAQ() {
                             Preguntas tecnicas
                         </CardTitle>
                         <CardDescription className="text-[var(--editorial-muted)]">
-                            Respuestas rapidas sobre instalacion, acceso y ampliacion del catalogo.
+                            Respuestas rápidas sobre instalación, acceso y ampliación del catálogo.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm text-[var(--editorial-ink)]">
@@ -154,12 +154,12 @@ export default function FAQ() {
                                 Necesito instalar algo
                             </summary>
                             <p className="mt-3 leading-relaxed text-[var(--editorial-muted)]">
-                                No es obligatorio. Funciona directamente desde el navegador. Pero puedes instalarla como app en cualquier dispositivo sin pasar por ninguna tienda — el boton de instalacion aparece en la barra superior cuando inicias sesion.
+                                No es obligatorio. Funciona directamente desde el navegador. Pero puedes instalarla como app en cualquier dispositivo sin pasar por ninguna tienda — el botón de instalación aparece en la barra superior cuando inicias sesión.
                             </p>
                             <Button asChild variant="editorialOutline" className="mt-3">
                                 <Link to="/pwa">
                                     <Download className="h-4 w-4" />
-                                    Guia completa de instalacion
+                                    Guía completa de instalación
                                 </Link>
                             </Button>
                         </details>
@@ -179,10 +179,10 @@ export default function FAQ() {
                         </details>
                         <details className="rounded-xl border border-[var(--editorial-border)] bg-[#f8fbff] p-4">
                             <summary className="cursor-pointer list-none font-semibold text-[var(--editorial-ink)]">
-                                Como propongo un deporte nuevo
+                                Cómo propongo un deporte nuevo
                             </summary>
                             <p className="mt-3 leading-relaxed text-[var(--editorial-muted)]">
-                                Puedes usar la ruta de propuesta desde el pie de pagina o compartir la idea con Luis Vilela Acuña (contacto@edumind.es) para evaluar integracion en el catalogo comun.
+                                Puedes usar la ruta de propuesta desde el pie de página o compartir la idea con Luis Vilela Acuña (contacto@edumind.es) para evaluar integración en el catálogo común.
                             </p>
                         </details>
                         <details className="rounded-xl border border-[var(--editorial-border)] bg-[#f8fbff] p-4">

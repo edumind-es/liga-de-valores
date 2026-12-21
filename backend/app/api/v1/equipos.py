@@ -265,12 +265,14 @@ async def upload_logo(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    Upload team logo. Creates PendingAction for review unless user is superuser.
-    Superusers can upload logos directly.
+    Sube el logo de un equipo y lo aplica al momento.
+
+    Solo llegan aquí el docente dueño de la liga y los administradores, que son
+    quienes aprueban las solicitudes: no tiene sentido dejarles el logo pendiente
+    de su propia revisión. Las propuestas del alumnado entran por el portal de
+    equipos (team_access) y esas sí pasan por PendingAction.
     """
     from app.services.image_service import ImageService
-    from app.models import PendingAction
-    import json
     
     equipo = await db.get(Equipo, equipo_id)
     
@@ -291,48 +293,22 @@ async def upload_logo(
             detail="No tienes permisos"
         )
     
-    # Save logo to uploads (temporary for pending, permanent for superuser)
+    logo_anterior = equipo.logo_url
     logo_url = await ImageService.save_team_logo(file, equipo_id)
-    
-    # Superuser can apply directly
-    if current_user.is_superuser:
-        # Delete old logo if exists
-        if equipo.logo_url:
-            ImageService.delete_team_logo(equipo.logo_url)
-        
-        equipo.logo_url = logo_url
-        equipo.logo_filename = logo_url.replace("/static/uploads/", "") if logo_url else None
-        await db.commit()
-        await db.refresh(equipo)
-        
-        return {
-            "logo_url": logo_url,
-            "message": "Logo actualizado exitosamente",
-            "pending": False
-        }
-    
-    # For normal teachers: create pending action for review
-    pending = PendingAction(
-        action_type="logo",
-        status="pending",
-        liga_id=liga.id,
-        target_id=equipo_id,
-        data_json={
-            "logo_url": logo_url,
-            "logo_filename": logo_url.rsplit("/", 1)[-1] if logo_url else None,
-            "equipo_nombre": equipo.nombre,
-            "uploaded_by": current_user.id
-        },
-        description=f"Nuevo logo para {equipo.nombre}"
-    )
-    db.add(pending)
+
+    equipo.logo_url = logo_url
+    equipo.logo_filename = logo_url.replace("/static/uploads/", "") if logo_url else None
     await db.commit()
-    
+    await db.refresh(equipo)
+
+    # El fichero antiguo se borra cuando el nuevo ya está guardado en la BD
+    if logo_anterior and logo_anterior != logo_url:
+        ImageService.delete_team_logo(logo_anterior)
+
     return {
         "logo_url": logo_url,
-        "message": "Logo subido. Requiere aprobación del docente.",
-        "pending": True,
-        "pending_id": pending.id
+        "message": "Logo actualizado correctamente",
+        "pending": False
     }
 
 @router.delete("/{equipo_id}/logo", status_code=status.HTTP_204_NO_CONTENT)
@@ -379,7 +355,10 @@ async def get_equipo_stats_history(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    Obtener historial de estadísticas partido a partido para gráficos de evolución.
+    Historial educativo del equipo, una entrada por jornada, para el gráfico de evolución.
+
+    En una misma jornada el equipo puede jugar un partido y arbitrar otro: sus
+    puntos se suman en la misma entrada (antes salía «J1» repetido en el eje).
     """
     equipo = await db.get(Equipo, equipo_id)
     if not equipo:
@@ -407,48 +386,61 @@ async def get_equipo_stats_history(
          (Partido.arbitro_id == equipo_id) |
          (Partido.tutor_grada_local_id == equipo_id) |
          (Partido.tutor_grada_visitante_id == equipo_id))
-    ).order_by(Jornada.numero)
+    ).order_by(Jornada.numero, Jornada.id, Partido.id)
     
     result = await db.execute(query)
     rows = result.all()
     
-    history = []
-    
+    por_jornada: dict[int, dict] = {}
+
     for partido, jornada in rows:
-        stats = {
-            "jornada": f"J{jornada.numero}",
-            "jornada_numero": jornada.numero,
-            "partido_id": partido.id,
-            "juego_limpio": 0,
-            "arbitraje": 0.0, # Promedio si fue árbitro, o 0 si no
-            "grada": 0.0,
-            "rol": "jugador"
-        }
-        
+        stats = por_jornada.get(jornada.id)
+        if stats is None:
+            stats = {
+                "jornada": f"J{jornada.numero}" if jornada.numero is not None else jornada.nombre,
+                "jornada_numero": jornada.numero,
+                "partidos": 0,
+                "juego_limpio": 0,
+                "arbitraje": 0.0,  # Media de las veces que arbitró en la jornada
+                "grada": 0.0,
+                "roles": [],
+            }
+            stats["_arbitrajes"] = []
+            por_jornada[jornada.id] = stats
+
+        stats["partidos"] += 1
+
         if partido.equipo_local_id == equipo_id:
-            stats["juego_limpio"] = partido.puntos_juego_limpio_local
-            stats["grada"] = partido.puntos_grada_local
-            stats["rol"] = "local"
+            stats["juego_limpio"] += partido.puntos_juego_limpio_local or 0
+            stats["grada"] += partido.puntos_grada_local or 0
+            rol = "local"
         elif partido.equipo_visitante_id == equipo_id:
-            stats["juego_limpio"] = partido.puntos_juego_limpio_visitante
-            stats["grada"] = partido.puntos_grada_visitante
-            stats["rol"] = "visitante"
+            stats["juego_limpio"] += partido.puntos_juego_limpio_visitante or 0
+            stats["grada"] += partido.puntos_grada_visitante or 0
+            rol = "visitante"
         elif partido.arbitro_id == equipo_id:
-            # Calcular promedio de arbitraje
             c = partido.arbitro_conocimiento or 0
             g = partido.arbitro_gestion or 0
             a = partido.arbitro_apoyo or 0
-            stats["arbitraje"] = round((c + g + a) / 3, 2)
-            stats["rol"] = "arbitro"
+            stats["_arbitrajes"].append((c + g + a) / 3)
+            rol = "arbitro"
         elif partido.tutor_grada_local_id == equipo_id:
-            stats["grada"] = partido.puntos_grada_local
-            stats["rol"] = "grada_local"
-        elif partido.tutor_grada_visitante_id == equipo_id:
-            stats["grada"] = partido.puntos_grada_visitante
-            stats["rol"] = "grada_visitante"
-            
+            stats["grada"] += partido.puntos_grada_local or 0
+            rol = "grada_local"
+        else:
+            stats["grada"] += partido.puntos_grada_visitante or 0
+            rol = "grada_visitante"
+
+        if rol not in stats["roles"]:
+            stats["roles"].append(rol)
+
+    history = []
+    for stats in por_jornada.values():
+        arbitrajes = stats.pop("_arbitrajes")
+        if arbitrajes:
+            stats["arbitraje"] = round(sum(arbitrajes) / len(arbitrajes), 2)
         history.append(stats)
-        
+
     return history
 
 @router.post("/{equipo_id}/regenerate_token")

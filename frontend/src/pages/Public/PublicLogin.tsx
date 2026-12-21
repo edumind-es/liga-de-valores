@@ -55,9 +55,9 @@ export default function PublicLogin() {
 
     return (
         <PublicEditorialShell
-            title="Verificacion de acceso"
-            eyebrow="Acceso publico protegido"
-            description="Introduce el PIN asociado a esta liga para abrir el panel publico con clasificacion, jornadas y seguimiento del grupo."
+            title="Verificación de acceso"
+            eyebrow="Acceso público protegido"
+            description="Introduce el PIN asociado a esta liga para abrir el panel público con clasificación, jornadas y seguimiento del grupo."
             actions={(
                 <Button asChild variant="editorialOutline">
                     <Link to="/pin">Cambiar a acceso general por PIN</Link>
@@ -74,7 +74,7 @@ export default function PublicLogin() {
                             <div className="space-y-1">
                                 <CardTitle className="text-2xl text-[var(--editorial-ink)]">Confirmar PIN de la liga</CardTitle>
                                 <CardDescription className="text-[var(--editorial-muted)]">
-                                    La liga {ligaId ? `#${ligaId}` : 'seleccionada'} requiere verificacion antes de mostrar los datos publicos.
+                                    La liga {ligaId ? `#${ligaId}` : 'seleccionada'} requiere verificación antes de mostrar los datos públicos.
                                 </CardDescription>
                             </div>
                         </div>
@@ -115,14 +115,14 @@ export default function PublicLogin() {
                                     </>
                                 ) : (
                                     <>
-                                        Entrar al panel publico
+                                        Entrar al panel público
                                         <ArrowRight className="h-5 w-5" />
                                     </>
                                 )}
                             </Button>
 
                             <div className="rounded-lg border border-[#bfd0ea] bg-[#eef4ff] px-3 py-2 text-sm text-[#2f6076]">
-                                Si el PIN es correcto, continuarás directamente al dashboard publico de la liga.
+                                Si el PIN es correcto, continuarás directamente al dashboard público de la liga.
                             </div>
                         </form>
                     </CardContent>
@@ -138,18 +138,18 @@ export default function PublicLogin() {
                     <CardContent className="space-y-3 text-sm text-[var(--editorial-ink)]">
                         <div className="flex items-start gap-2 rounded-lg border border-[var(--editorial-border)] bg-[#f8fbff] px-3 py-2">
                             <ShieldCheck className="mt-0.5 h-4 w-4 text-[#2b5f99]" aria-hidden="true" />
-                            <span>Sin edicion de datos sensibles ni acceso a la administracion docente.</span>
+                            <span>Sin edición de datos sensibles ni acceso a la administración docente.</span>
                         </div>
                         <div className="flex items-start gap-2 rounded-lg border border-[var(--editorial-border)] bg-[#f8fbff] px-3 py-2">
                             <Users className="mt-0.5 h-4 w-4 text-[#2b5f99]" aria-hidden="true" />
-                            <span>Ideal para seguimiento de clase, familias y visualizacion compartida en aula.</span>
+                            <span>Ideal para seguimiento de clase, familias y visualización compartida en aula.</span>
                         </div>
                         <Button
                             asChild
                             variant="ghost"
                             className="w-full justify-center text-[#315b95] hover:bg-[#dce9ff] hover:text-[#2f6076]"
                         >
-                            <Link to="/faq">Necesitas ayuda con el acceso?</Link>
+                            <Link to="/faq">¿Necesitas ayuda con el acceso?</Link>
                         </Button>
                     </CardContent>
                 </Card>
