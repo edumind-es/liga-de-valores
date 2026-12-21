@@ -23,6 +23,7 @@ import { partidosApi } from '../../api/partidos';
 import { type PartidoDetailed, type PartidoResponse, type Marcador, type PartidoNota } from '../../types/liga';
 import { Trophy, Medal, FileText, Users, Eye, WifiOff, Download, Upload, MessageSquare } from 'lucide-react';
 import ScoreboardDisplay from '../Express/scoreboard/ScoreboardDisplay';
+import { formatFechaPartido } from '@/utils/fechas';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -645,15 +646,7 @@ export default function VerPartido() {
     }
     if (!partido) return <div className="p-8 text-center">Partido no encontrado</div>;
     const evaluacionCompleta = Boolean(partido.evaluacion_completa);
-    const formattedMatchDate = partido.fecha_hora
-        ? new Date(partido.fecha_hora).toLocaleString('es-ES', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-        })
-        : 'Fecha pendiente';
+    const formattedMatchDate = formatFechaPartido(partido.fecha_hora) || 'Fecha pendiente';
     const syncStatusLabel = !isOnline
         ? 'Offline'
         : isOfflineData
