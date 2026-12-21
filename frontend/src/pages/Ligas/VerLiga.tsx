@@ -308,7 +308,7 @@ export default function VerLiga() {
     const leagueAreas: LeagueAreaCard[] = [
         {
             title: 'Equipos',
-            description: 'Gestion de alumnado y plantillas',
+            description: 'Gestión de alumnado y plantillas',
             value: liga.total_equipos,
             actionLabel: 'Gestionar equipos',
             to: `/ligas/${liga.id}/equipos`,
@@ -317,7 +317,7 @@ export default function VerLiga() {
         },
         {
             title: 'Jornadas',
-            description: 'Planificacion de calendario',
+            description: 'Planificación de calendario',
             value: liga.total_jornadas,
             actionLabel: 'Ver jornadas',
             to: `/ligas/${liga.id}/jornadas`,
@@ -334,10 +334,10 @@ export default function VerLiga() {
             tone: 'sky',
         },
         {
-            title: 'Clasificacion',
+            title: 'Clasificación',
             description: 'Tabla oficial por equipos',
             value: liga.total_equipos,
-            actionLabel: 'Abrir clasificacion',
+            actionLabel: 'Abrir clasificación',
             to: `/ligas/${liga.id}/clasificacion`,
             icon: FileSpreadsheet,
             tone: 'amber',
@@ -363,16 +363,16 @@ export default function VerLiga() {
             </Button>
 
             <PageHeader
-                eyebrow="Centro de operacion"
+                eyebrow="Centro de operación"
                 title={liga.nombre}
                 description={liga.descripcion || 'Gestiona operativa, recursos y exportaciones de esta liga.'}
             >
                 <Badge variant={liga.modo_evaluacion === 'personalizado' ? 'accent' : 'secondary'}>
-                    {liga.modo_evaluacion === 'personalizado' ? 'Evaluacion personalizada' : 'Evaluacion clasica'}
+                    {liga.modo_evaluacion === 'personalizado' ? 'Evaluación personalizada' : 'Evaluación clásica'}
                 </Badge>
                 {liga.temporada && <Badge variant="outline">{liga.temporada}</Badge>}
                 <Badge variant={isOnline ? 'success' : 'warning'}>
-                    {isOnline ? 'Red online' : 'Sin conexion'}
+                    {isOnline ? 'Red online' : 'Sin conexión'}
                 </Badge>
             </PageHeader>
 

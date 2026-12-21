@@ -155,7 +155,7 @@ export function TabDocentes({
                         </div>
                     ) : teacherMembers.length === 0 ? (
                         <div className="rounded-lg border border-dashed border-lme-border bg-[rgba(28,25,21,0.45)] p-6 text-sm text-sub">
-                            Todavia no hay docentes asociados a esta liga.
+                            Todavía no hay docentes asociados a esta liga.
                         </div>
                     ) : (
                         <div className="grid gap-3 lg:grid-cols-2">

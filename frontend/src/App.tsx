@@ -428,8 +428,9 @@ function App() {
           <Route path="/wiki-juegos/:id" element={<FichaJuegoDetalle />} />
           <Route path="/repositorio-juegos" element={<RepositorioJuegos />} />
 
+          {/* El login por PIN trae su propia cabecera (PublicEditorialShell): va fuera de PublicLayout para no duplicarla */}
+          <Route path="/public/:ligaId/login" element={<PublicLogin />} />
           <Route path="/public" element={<PublicLayout />}>
-            <Route path=":ligaId/login" element={<PublicLogin />} />
             <Route path=":ligaId/dashboard" element={<PublicDashboard />} />
             <Route path=":ligaId/fichas/generar" element={<GeneradorFichas />} />
           </Route>
