@@ -65,6 +65,8 @@ services:
       - METRICS_ALLOWED_IPS=127.0.0.1,::1,192.168.0.1
     volumes:
       - ./backend/static/uploads:/app/static/uploads
+      # Dibujos de las fichas de juego: sin este volumen se pierden al recrear el contenedor
+      - ./backend/static/submissions:/app/static/submissions
       - /var/www/.secrets/liga_edumind_authentik_client_secret:/run/secrets/liga_edumind_authentik_client_secret:ro
       - logs_data:/app/logs
     networks:

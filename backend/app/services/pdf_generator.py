@@ -26,6 +26,8 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle
 from reportlab.lib import colors
 
+from app.utils.dibujos import resolver_ruta_dibujo
+
 
 # URL base para pictogramas ARASAAC
 ARASAAC_BASE_URL = "https://static.arasaac.org/pictograms"
@@ -587,9 +589,10 @@ async def generate_wiki_pdf(submission, language: str = "es") -> bytes:
         language: Código de idioma (es, gl, en) - se obtiene de la config de la liga
     """
     graphics_content = None
-    if submission.representacion_grafica:
+    ruta_dibujo = resolver_ruta_dibujo(submission.representacion_grafica)
+    if ruta_dibujo:
         try:
-            with open(submission.representacion_grafica, 'rb') as f:
+            with open(ruta_dibujo, 'rb') as f:
                 graphics_content = f.read()
         except Exception:
             pass

@@ -43,6 +43,12 @@ interface SearchableSelectProps {
     triggerClassName?: string;
     panelClassName?: string;
     optionClassName?: string;
+    /**
+     * Despliega la lista dentro del flujo en vez de flotando encima. Hace falta
+     * en los diálogos, que recortan lo que sobresale: la lista flotante quedaba
+     * cortada y solo se veían las dos primeras opciones.
+     */
+    inline?: boolean;
 }
 
 export function SearchableSelect({
@@ -59,6 +65,7 @@ export function SearchableSelect({
     triggerClassName,
     panelClassName,
     optionClassName,
+    inline = false,
 }: SearchableSelectProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState('');
@@ -150,7 +157,8 @@ export function SearchableSelect({
             {isOpen && (
                 <div
                     className={cn(
-                        'absolute z-50 mt-2 w-full rounded-xl border border-lme-border bg-[var(--lme-surface)] p-2 shadow-glass backdrop-blur-xl',
+                        inline ? 'relative' : 'absolute z-50',
+                        'mt-2 w-full rounded-xl border border-lme-border bg-[var(--lme-surface)] p-2 shadow-glass backdrop-blur-xl',
                         panelClassName,
                     )}
                 >

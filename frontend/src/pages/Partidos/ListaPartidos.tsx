@@ -38,6 +38,7 @@ import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { getOfflineLeagueMeta, type OfflineLeagueMeta } from '@/lib/offline/offlineDB';
 import { prepareLeagueOffline } from '@/lib/offline/prepareLeagueOffline';
 import { useAuthStore } from '@/store/authStore';
+import { formatFechaPartido } from '@/utils/fechas';
 
 type StatusFilter = 'all' | 'pending' | 'finished';
 
@@ -375,13 +376,7 @@ export default function ListaPartidos() {
                                                 {partido.fecha_hora && (
                                                     <Badge variant="secondary">
                                                         <Calendar className="mr-1 h-3 w-3" />
-                                                        {new Date(partido.fecha_hora).toLocaleString('es-ES', {
-                                                            day: '2-digit',
-                                                            month: '2-digit',
-                                                            year: 'numeric',
-                                                            hour: '2-digit',
-                                                            minute: '2-digit',
-                                                        })}
+                                                        {formatFechaPartido(partido.fecha_hora)}
                                                     </Badge>
                                                 )}
                                                 <Badge variant={partido.finalizado ? 'success' : 'warning'}>

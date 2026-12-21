@@ -69,6 +69,8 @@ services:
       - MAIL_FROM_NAME=${MAIL_FROM_NAME:-Liga EDUmind}
     volumes:
       - backend_uploads_aula:/app/static/uploads
+      # Dibujos de las fichas de juego: sin este volumen se pierden al actualizar
+      - backend_submissions_aula:/app/static/submissions
     depends_on:
       db:
         condition: service_healthy
@@ -130,3 +132,4 @@ volumes:
   postgres_data_aula:
   redis_data_aula:
   backend_uploads_aula:
+  backend_submissions_aula:

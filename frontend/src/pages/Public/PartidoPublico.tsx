@@ -54,6 +54,19 @@ function normalizarEvaluacionPendiente(raw: Record<string, unknown> | null | und
     return next;
 }
 
+// En formatos de 3 o 4 roles no se envían notas de un rol que el partido no tiene
+function evaluacionDeRolesAsignados(evaluacion: EvaluacionPublica, partido: PartidoPublico): Partial<EvaluacionPublica> {
+    const filtrada: Partial<EvaluacionPublica> = { ...evaluacion };
+    for (const key of Object.keys(filtrada) as Array<keyof EvaluacionPublica>) {
+        const sinEquipo =
+            (key.startsWith('arbitro_') && !partido.arbitro_nombre) ||
+            (key.startsWith('grada_') && key.endsWith('_local') && !partido.tutor_grada_local_nombre) ||
+            (key.startsWith('grada_') && key.endsWith('_visitante') && !partido.tutor_grada_visitante_nombre);
+        if (sinEquipo) delete filtrada[key];
+    }
+    return filtrada;
+}
+
 function MapaRolesPartido({ partido }: { partido: PartidoPublico }) {
     // En formatos de 3 o 4 roles hay bloques sin equipo: no se enseñan
     const rolesAsignados = [partido.arbitro_nombre, partido.tutor_grada_local_nombre, partido.tutor_grada_visitante_nombre].filter(Boolean).length;
@@ -360,7 +373,7 @@ export default function PartidoPublico() {
         if (!partido || !pinActivo) return;
         setIsSubmitting(true);
         try {
-            await partidoPublicoApi.submitMarcador(pinActivo, marcador, evaluacion, observaciones);
+            await partidoPublicoApi.submitMarcador(pinActivo, marcador, evaluacionDeRolesAsignados(evaluacion, partido), observaciones);
             setEnvioEnCola(false);
             setEnviado(true);
         } catch (error) {
@@ -377,7 +390,7 @@ export default function PartidoPublico() {
                 method: 'POST',
                 payload: {
                     marcador,
-                    evaluacion,
+                    evaluacion: evaluacionDeRolesAsignados(evaluacion, partido),
                     observaciones,
                 },
             });

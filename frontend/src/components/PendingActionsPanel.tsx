@@ -301,6 +301,13 @@ export default function PendingActionsPanel({ ligaId }: PendingActionsPanelProps
                                     { titulo: 'Grada local', nombre: data.tutor_grada_local, Icono: Users },
                                     { titulo: 'Grada visitante', nombre: data.tutor_grada_visitante, Icono: Users },
                                 ].filter((rol) => Boolean(rol.nombre));
+                                // Tampoco sus notas: el formulario antiguo las enviaba con el valor por defecto
+                                const evaluacionVisible = Object.entries(evaluacion).filter(([key]) => {
+                                    if (key.startsWith('arbitro_')) return Boolean(data.arbitro);
+                                    if (key.startsWith('grada_') && key.endsWith('_local')) return Boolean(data.tutor_grada_local);
+                                    if (key.startsWith('grada_') && key.endsWith('_visitante')) return Boolean(data.tutor_grada_visitante);
+                                    return true;
+                                });
 
                                 return (
                                     <div className="space-y-4 rounded-lg border border-lme-border bg-lme-surface-soft p-4">
@@ -341,11 +348,11 @@ export default function PendingActionsPanel({ ligaId }: PendingActionsPanelProps
                                             </div>
                                         </div>
 
-                                        {Object.keys(evaluacion).length > 0 && (
+                                        {evaluacionVisible.length > 0 && (
                                             <div>
                                                 <p className="mb-2 text-sm font-semibold">Evaluación educativa propuesta</p>
                                                 <div className="grid gap-2 rounded-md bg-background/60 p-3 text-xs md:grid-cols-2">
-                                                    {Object.entries(evaluacion).map(([key, value]) => (
+                                                    {evaluacionVisible.map(([key, value]) => (
                                                         <div key={key} className="flex justify-between gap-3">
                                                             <span className="text-muted-foreground">{EVALUACION_LABELS[key] || key}</span>
                                                             <span className="font-semibold">{renderValue(value)}</span>
