@@ -30,7 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { ListToolbar } from '@/components/workspace/ListToolbar';
 import { MetricCard } from '@/components/workspace/MetricCard';
 import { type Equipo, type Liga } from '@/types/liga';
-import { getImageUrl } from '@/utils/url';
+import { getTeamLogoUrl } from '@/utils/url';
 
 export default function ListaEquipos() {
     const { ligaId } = useParams<{ ligaId: string }>();
@@ -207,9 +207,9 @@ export default function ListaEquipos() {
                                         <div className="flex items-start justify-between gap-4">
                                             <div className="flex min-w-0 items-center space-x-4">
                                                 <Avatar className="h-14 w-14 border-2 border-lme-border shadow-glass">
-                                                    {equipo.logo_filename ? (
+                                                    {getTeamLogoUrl(equipo) ? (
                                                         <AvatarImage
-                                                            src={getImageUrl(`/static/uploads/${equipo.logo_filename}`)}
+                                                            src={getTeamLogoUrl(equipo)}
                                                             alt={equipo.nombre}
                                                             className="object-cover"
                                                         />

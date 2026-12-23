@@ -87,6 +87,14 @@ jobs:
           cd backend
           python -m py_compile app/main.py app/api/v1/auth.py app/utils/security.py
           echo "Backend sanity checks passed"
+      # Suite completa con SQLite en memoria (conftest.py fija DATABASE_URL
+      # y desactiva rate limiting; no necesita servicios externos)
+      - name: Run pytest suite
+        env:
+          SECRET_KEY: ci-test-secret-key
+        run: |
+          cd backend
+          python -m pytest app/tests -q --cov=app --cov-report=term-missing:skip-covered
 
   migration-safety:
     needs: versioning
@@ -149,7 +157,11 @@ jobs:
       - name: pip-audit (fail on unresolved vulns)
         run: |
           cd backend
-          timeout 300 pip-audit -r requirements.txt --progress-spinner off
+          # Excepción temporal: CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) de Pillow no
+          # tiene parche publicado y solo afecta a ImageMath, que el backend no usa.
+          # Retirar en cuanto salga una versión de Pillow que lo corrija.
+          timeout 300 pip-audit -r requirements.txt --progress-spinner off \
+            --ignore-vuln CVE-2026-137940
       - name: Bandit (high severity/high confidence)
         run: |
           cd backend
@@ -234,30 +246,6 @@ jobs:
           name: frontend-dist-public-${{ needs.versioning.outputs.public_version }}
           path: frontend/dist
           if-no-files-found: error
-
-  publish-public-backend-image:
-    needs: [versioning, test-backend, migration-safety, security-backend, security-container]
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish_public == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-      - name: Login to DockerHub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build and push backend (public/manual)
-        uses: docker/build-push-action@v7
-        with:
-          context: ./backend
-          file: ./docker/backend/Dockerfile
-          push: true
-          tags: |
-            user/liga-edumind-backend:v${{ needs.versioning.outputs.public_version }}
       - name: Public release summary
         run: |
           {

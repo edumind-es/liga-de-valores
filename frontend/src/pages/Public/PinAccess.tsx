@@ -38,7 +38,7 @@ export default function PinAccess() {
                 navigate(`/public/${liga_id}/login`);
             }
         } catch {
-            toast.error('PIN no valido o liga no activa');
+            toast.error('PIN no válido o liga no activa');
             setPin('');
         } finally {
             setIsLoading(false);
@@ -48,8 +48,8 @@ export default function PinAccess() {
     return (
         <PublicEditorialShell
             title="Acceso por PIN"
-            description="Accede de forma rapida a clasificacion y jornadas para alumnado, familias y seguimiento de aula."
-            eyebrow="Acceso publico protegido"
+            description="Accede de forma rápida a clasificación y jornadas para alumnado, familias y seguimiento de aula."
+            eyebrow="Acceso público protegido"
             actions={(
                 <Button
                     asChild
@@ -67,9 +67,9 @@ export default function PinAccess() {
                                 <Lock className="h-5 w-5 text-[#2f6076]" aria-hidden="true" />
                             </div>
                             <div className="space-y-1">
-                                <CardTitle className="text-2xl text-[var(--editorial-ink)]">Identificacion de liga</CardTitle>
+                                <CardTitle className="text-2xl text-[var(--editorial-ink)]">Identificación de liga</CardTitle>
                                 <CardDescription className="text-[var(--editorial-muted)]">
-                                    Introduce el codigo PIN para abrir el panel publico de una liga concreta.
+                                    Introduce el código PIN para abrir el panel público de una liga concreta.
                                 </CardDescription>
                             </div>
                         </div>
@@ -96,7 +96,7 @@ export default function PinAccess() {
                                     required
                                 />
                                 <p className="text-sm text-[var(--editorial-muted)]">
-                                    Solicita este codigo al profesorado responsable de la liga.
+                                    Solicita este código al profesorado responsable de la liga.
                                 </p>
                             </div>
 
@@ -113,14 +113,14 @@ export default function PinAccess() {
                                     </>
                                 ) : (
                                     <>
-                                        Entrar al panel publico
+                                        Entrar al panel público
                                         <ArrowRight className="h-5 w-5" />
                                     </>
                                 )}
                             </Button>
 
                             <div className="rounded-lg border border-[#bfd0ea] bg-[#eef4ff] px-3 py-2 text-sm text-[#2f6076]">
-                                Si el PIN es valido, accedes al tablero de clasificacion y calendario en modo solo lectura.
+                                Si el PIN es válido, accedes al tablero de clasificación y calendario en modo solo lectura.
                             </div>
                         </form>
                     </CardContent>
@@ -130,7 +130,7 @@ export default function PinAccess() {
                     <CardHeader>
                         <CardTitle className="text-lg text-[var(--editorial-ink)]">Como funciona</CardTitle>
                         <CardDescription className="text-[var(--editorial-muted)]">
-                            Flujo simple para consultas rapidas en clase o en casa.
+                            Flujo simple para consultas rápidas en clase o en casa.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm text-[var(--editorial-ink)]">
@@ -140,7 +140,7 @@ export default function PinAccess() {
                         </div>
                         <div className="flex items-start gap-2 rounded-lg border border-[var(--editorial-border)] bg-[#f8fbff] px-3 py-2">
                             <Users className="mt-0.5 h-4 w-4 text-[#2b5f99]" aria-hidden="true" />
-                            <span>Acceso publico de alumnado y familias sin editar datos.</span>
+                            <span>Acceso público de alumnado y familias sin editar datos.</span>
                         </div>
                         <div className="rounded-lg border border-[#bfd0ea] bg-[#edf4ff] px-3 py-2 text-[#2f6076]">
                             Si no recuerdas el PIN, solicita asistencia al docente o al centro.

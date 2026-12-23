@@ -73,6 +73,8 @@ class Settings(BaseSettings):
     SECURITY_HSTS_INCLUDE_SUBDOMAINS: bool = True
     SECURITY_HSTS_PRELOAD: bool = True
     FREE_PLAN_MAX_LEAGUES: int = 3
+    # Zona horaria de las fechas en documentos generados por el servidor (PDF, CSV)
+    APP_TIMEZONE: str = "Europe/Madrid"
     LEAGUE_GRANDFATHERING_CUTOFF: datetime = datetime(2026, 6, 30, 23, 59, 59, tzinfo=timezone.utc)
     
     # Database

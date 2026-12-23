@@ -97,7 +97,7 @@ export default function CrearPartido() {
     const showSlot5 = activeAuxSlots.includes('slot_5');
     const enforceSchemaRoles = equipos.length >= rolesPerMatch;
 
-    const slot3Label = getSlotRoleLabel(liga?.match_role_schema, 'slot_3', 'Arbitro');
+    const slot3Label = getSlotRoleLabel(liga?.match_role_schema, 'slot_3', 'Árbitro');
     const slot4Label = getSlotRoleLabel(liga?.match_role_schema, 'slot_4', 'Rol local de apoyo');
     const slot5Label = getSlotRoleLabel(liga?.match_role_schema, 'slot_5', 'Rol visitante de apoyo');
 
@@ -291,9 +291,9 @@ export default function CrearPartido() {
             </Button>
 
             <PageHeader
-                eyebrow="Programacion de encuentros"
+                eyebrow="Programación de encuentros"
                 title="Nuevo Partido"
-                description="Asigna deporte, jornada, equipos y roles auxiliares con una vista mucho mas clara para operar tambien en movil."
+                description="Asigna deporte, jornada, equipos y roles auxiliares con una vista mucho más clara para operar también en móvil."
             >
                 <Badge variant="outline">{liga.nombre}</Badge>
                 <Badge variant={enforceSchemaRoles ? 'warning' : 'secondary'}>
@@ -333,7 +333,7 @@ export default function CrearPartido() {
                     tone="vio"
                 />
                 <MetricCard
-                    label="Programacion"
+                    label="Programación"
                     value={formData.fecha_hora ? 'Con fecha' : 'Pendiente'}
                     support={formatSchedulePreview(formData.fecha_hora)}
                     icon={Trophy}
@@ -355,7 +355,7 @@ export default function CrearPartido() {
                                 value={formData.tipo_deporte_id}
                                 onValueChange={(value) => setFormData((current) => ({ ...current, tipo_deporte_id: value }))}
                                 placeholder="Selecciona un deporte"
-                                searchPlaceholder="Buscar deporte por nombre, codigo o marcador..."
+                                searchPlaceholder="Buscar deporte por nombre, código o marcador..."
                                 emptyText="No hay deportes que coincidan con la busqueda"
                                 options={deportes.map((deporte) => ({
                                     value: deporte.id.toString(),
@@ -472,7 +472,7 @@ export default function CrearPartido() {
                     description={
                         enforceSchemaRoles
                             ? 'La liga ya tiene suficientes equipos: debes completar todos los roles del formato activo.'
-                            : 'Todavia puedes dejar roles sin asignar mientras la liga no alcance el minimo del formato.'
+                            : 'Todavía puedes dejar roles sin asignar mientras la liga no alcance el mínimo del formato.'
                     }
                     icon={Users}
                     tone="amber"
@@ -509,7 +509,7 @@ export default function CrearPartido() {
                         </div>
 
                         <div className="rounded-2xl border border-lme-border/80 bg-[rgba(255,255,255,0.03)] p-4">
-                            <p className="text-sm font-semibold text-ink">Revision rapida</p>
+                            <p className="text-sm font-semibold text-ink">Revisión rápida</p>
                             <div className="mt-3 grid gap-3 md:grid-cols-3">
                                 <div>
                                     <p className="text-xs uppercase tracking-[0.12em] text-sub">Partido</p>

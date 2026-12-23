@@ -48,7 +48,7 @@ interface JornadaPublic {
     partidos: PartidoPublic[];
 }
 
-const FALLBACK_DESCRIPTION = 'Consulta clasificacion, calendario y resultados de esta liga escolar.';
+const FALLBACK_DESCRIPTION = 'Consulta clasificación, calendario y resultados de esta liga escolar.';
 
 function formatPublicDate(value?: string) {
     if (!value) return 'Sin fecha';
@@ -174,7 +174,7 @@ export default function PublicDashboard() {
         return (
             <Card variant="editorial" className="editorial-card border-red-400/40 bg-red-500/10">
                 <CardContent className="space-y-4 pt-6">
-                    <p className="font-semibold text-red-900">No se pudo cargar la liga publica.</p>
+                    <p className="font-semibold text-red-900">No se pudo cargar la liga pública.</p>
                     <Button asChild variant="editorialOutline" className="border-red-300 text-red-900 hover:bg-red-100">
                         <Link to="/pin">Volver a acceso por PIN</Link>
                     </Button>
@@ -188,7 +188,7 @@ export default function PublicDashboard() {
             <PageHeader
                 title={liga.nombre}
                 description={liga.descripcion || FALLBACK_DESCRIPTION}
-                eyebrow="Seguimiento publico"
+                eyebrow="Seguimiento público"
             >
                 {liga.temporada && (
                     <Badge
@@ -202,7 +202,7 @@ export default function PublicDashboard() {
                     variant={liga.modo_evaluacion === 'personalizado' ? 'accent' : 'secondary'}
                     className={liga.modo_evaluacion === 'personalizado' ? '' : 'border-[#b7c9e5] bg-[#eef3fb] text-[#3e5983]'}
                 >
-                    {liga.modo_evaluacion === 'personalizado' ? 'Evaluacion personalizada' : 'Evaluacion clasica'}
+                    {liga.modo_evaluacion === 'personalizado' ? 'Evaluación personalizada' : 'Evaluación clásica'}
                 </Badge>
                 <Button
                     asChild
@@ -238,7 +238,7 @@ export default function PublicDashboard() {
                 <TabsList
                     variant="editorial"
                     className="grid h-auto w-full grid-cols-1 gap-2 rounded-xl sm:grid-cols-2"
-                    aria-label="Vistas publicas de la liga"
+                    aria-label="Vistas públicas de la liga"
                 >
                     <TabsTrigger
                         variant="editorial"
@@ -246,7 +246,7 @@ export default function PublicDashboard() {
                         className="h-auto min-h-[2.5rem] gap-2 text-xs sm:text-sm"
                     >
                         <Trophy className="h-4 w-4" />
-                        Clasificacion
+                        Clasificación
                     </TabsTrigger>
                     <TabsTrigger
                         variant="editorial"
@@ -261,7 +261,7 @@ export default function PublicDashboard() {
                 <TabsContent value="clasificacion" className="space-y-4">
                     <Card variant="editorial" className="editorial-card overflow-hidden">
                         <CardHeader>
-                            <CardTitle className="text-[var(--editorial-ink)]">Tabla de clasificacion</CardTitle>
+                            <CardTitle className="text-[var(--editorial-ink)]">Tabla de clasificación</CardTitle>
                             <CardDescription className="text-[var(--editorial-muted)]">
                                 Ranking combinado de puntos deportivos y educativos.
                             </CardDescription>
@@ -270,7 +270,7 @@ export default function PublicDashboard() {
                             {clasificacion.length === 0 ? (
                                 <div className="p-6">
                                     <p className="text-sm text-[var(--editorial-muted)]">
-                                        Aun no hay datos de clasificacion disponibles.
+                                        Aún no hay datos de clasificación disponibles.
                                     </p>
                                 </div>
                             ) : (
@@ -322,7 +322,7 @@ export default function PublicDashboard() {
                         <Card variant="editorial" className="editorial-card">
                             <CardContent className="pt-6">
                                 <p className="text-sm text-[var(--editorial-muted)]">
-                                    Aun no hay jornadas publicadas para esta liga.
+                                    Aún no hay jornadas publicadas para esta liga.
                                 </p>
                             </CardContent>
                         </Card>
@@ -400,7 +400,7 @@ export default function PublicDashboard() {
                 <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-5">
                     <div className="flex items-center gap-2 text-sm text-[var(--editorial-muted)]">
                         <Users className="h-4 w-4" />
-                        Acceso publico de solo lectura para alumnado y familias.
+                        Acceso público de solo lectura para alumnado y familias.
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <Button

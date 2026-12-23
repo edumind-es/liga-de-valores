@@ -261,7 +261,7 @@ export function PossessionClock({
         <div className="rounded-lg border border-cyan-300/30 bg-cyan-500/10 p-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <div className="text-xs uppercase tracking-wider text-cyan-200">Posesion</div>
+                    <div className="text-xs uppercase tracking-wider text-cyan-200">Posesión</div>
                     <div className="text-3xl font-black text-cyan-100">{format(remaining)}</div>
                 </div>
                 <div className="text-xs text-cyan-200">
@@ -284,7 +284,7 @@ export function PossessionClock({
                         onClick={() => reset(team === 'local' ? 'visitante' : 'local')}
                         className="px-3 py-1 rounded text-xs font-semibold bg-violet-500/20 text-violet-100"
                     >
-                        Cambiar Posesion
+                        Cambiar posesión
                     </button>
                 </div>
             </div>

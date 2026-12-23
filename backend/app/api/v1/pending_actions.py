@@ -14,7 +14,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 from sqlalchemy.sql import func
 from pydantic import BaseModel
-from pathlib import Path
 
 from app.database import get_db, AsyncSessionLocal
 from app.models.pending_action import PendingAction
@@ -285,10 +284,11 @@ async def approve_pending_action(
         team = team_result.scalar_one_or_none()
         if team and action.data_json:
             logo_url = action.data_json.get("logo_url")
-            logo_filename = action.data_json.get("logo_filename")
             if logo_url:
                 team.logo_url = str(logo_url)
-                team.logo_filename = str(logo_filename or Path(str(logo_url)).name)
+                # Ruta relativa a static/uploads («team_logos/x.webp»): con solo el
+                # nombre del fichero, el frontend y el borrado no lo encontraban
+                team.logo_filename = str(logo_url).replace("/static/uploads/", "", 1)
 
     elif action.action_type == "marcador_partido":
         # Aplicar marcador propuesto por alumnos al partido

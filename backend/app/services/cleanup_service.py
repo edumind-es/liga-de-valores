@@ -27,6 +27,7 @@ from sqlalchemy import select, and_
 
 from app.models.game_submission import GameSubmission
 from app.services.email_service import send_email
+from app.utils.dibujos import resolver_ruta_dibujo
 
 # Configuración de tiempos (en días)
 DIAS_PARA_AVISO = 30
@@ -171,9 +172,10 @@ async def eliminar_fichas_expiradas():
         for ficha in fichas_expiradas:
             try:
                 # Eliminar archivo de representación gráfica si existe
-                if ficha.representacion_grafica and os.path.exists(ficha.representacion_grafica):
-                    os.remove(ficha.representacion_grafica)
-                    print(f"[Cleanup] Eliminada imagen: {ficha.representacion_grafica}")
+                ruta_dibujo = resolver_ruta_dibujo(ficha.representacion_grafica)
+                if ruta_dibujo:
+                    os.remove(ruta_dibujo)
+                    print(f"[Cleanup] Eliminada imagen: {ruta_dibujo}")
                 
                 # Eliminar archivo PDF legacy si existe
                 if ficha.file_path and os.path.exists(ficha.file_path):
