@@ -19,6 +19,24 @@ Sitio: https://liga.edumind.es · Versión 3.0.1 · [CHANGELOG](CHANGELOG.md) ·
 
 En corto: el alumnado no tiene cuenta ni tabla; sin analítica; al abrir la app no se conecta con ningún tercero. El servidor guarda ligas, equipos, partidos, evaluaciones y fichas (sin nombre de alumno); el navegador guarda una copia offline y las preferencias de accesibilidad. Servicios opcionales del servidor: correo SMTP (fichas al docente), webhook de Discord (propuestas de deporte) y Nextcloud (copia de PDFs). Detalle completo, plazos y variables en [PRIVACY.md](PRIVACY.md).
 
+## Instalar en un centro educativo (modo aula)
+
+Para usar la liga en un centro sin depender de ningún servidor externo: un
+solo comando levanta base de datos, backend, worker de correo y frontend en
+cualquier equipo con [Docker](https://docs.docker.com/get-docker/), accesible
+desde las tablets y pantallas de la red del centro. Los datos del alumnado no
+salen de ese equipo.
+
+```bash
+git clone https://github.com/edumind-es/liga-de-valores.git
+cd liga-de-valores
+./scripts/instalar_aula.sh
+```
+
+El instalador genera credenciales locales, aplica las migraciones y ofrece
+crear el usuario administrador. Guía completa (Windows, copias de seguridad,
+actualizaciones, qué funciona sin internet): [docs/instalacion-aula.md](docs/instalacion-aula.md).
+
 ## Arrancar en local
 
 Frontend:
@@ -68,7 +86,7 @@ La integración continua (`.github/workflows/ci-cd.yml`) compila el frontend, co
 1. Copia una migración como `backend/alembic/versions/011_add_new_sports.py` con una revisión nueva (`revises` = la cabeza actual, `alembic heads`).
 2. Inserta en `tipos_deporte`: `nombre`, `codigo` (único, sin espacios), `tipo_marcador` (`goles`, `sets`, `puntos`, `tries` o `carreras`), `permite_empate`, `config` (JSON con las reglas del marcador: `puntos_para_ganar`, `sets_para_ganar`, `botones_puntuacion`, `tiempo_posesion_segundos`…), `icono`, `descripcion` y `categoria` (`alternativo`, `popular`, `tradicional`, `convencional`). Usa `ON CONFLICT (codigo) DO UPDATE` para que sea idempotente.
 3. `alembic upgrade head`. El frontend lee el catálogo de la API: no hay que tocarlo. Si el deporte necesita un marcador distinto a los cinco tipos existentes, el componente está en `frontend/src/pages/Partidos/`.
-4. Si prefieres no programar, propón el deporte desde `/proponer-deporte`.
+4. Si prefieres no programar, propón el deporte en [liga.edumind.es/proponer-deporte](https://liga.edumind.es/proponer-deporte). En el modo aula esa página no existe: las propuestas van al catálogo común de EDUmind.
 
 **Cambiar los criterios de valores o los mundos**
 

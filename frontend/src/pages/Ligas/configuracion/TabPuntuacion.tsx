@@ -69,7 +69,7 @@ export function TabPuntuacion({
                         Formato de partido y roles puntuables
                     </CardTitle>
                     <CardDescription>
-                        Define formato 3/4/5 y sustituciones de roles auxiliares. Este esquema se bloquea al iniciar competicion.
+                        Define formato 3/4/5 y sustituciones de roles auxiliares. Este esquema se bloquea al iniciar competición.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
@@ -88,7 +88,7 @@ export function TabPuntuacion({
                             ))}
                         </div>
                         <p className="mt-3 text-xs text-sub">
-                            Minimo de equipos recomendado: {rolesPerMatch}. El sistema valida este requisito al generar calendario.
+                            Mínimo de equipos recomendado: {rolesPerMatch}. El sistema valida este requisito al generar calendario.
                         </p>
                     </div>
 
@@ -166,10 +166,10 @@ export function TabPuntuacion({
                 <CardHeader className={SETTINGS_HEADER_CLASSNAME}>
                     <CardTitle className="flex items-center gap-2">
                         <Trophy className="h-5 w-5 text-mint" />
-                        Sistema de puntuacion
+                        Sistema de puntuación
                     </CardTitle>
                     <CardDescription>
-                        Ajusta puntos deportivos y educativos para mantener coherencia en la clasificacion.
+                        Ajusta puntos deportivos y educativos para mantener coherencia en la clasificación.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -249,7 +249,7 @@ export function TabPuntuacion({
 
                     <div className="flex justify-end">
                         <Button onClick={onUpdateScoring} disabled={isUpdating}>
-                            Guardar puntuacion
+                            Guardar puntuación
                         </Button>
                     </div>
                 </CardContent>
@@ -259,7 +259,7 @@ export function TabPuntuacion({
                 <CardHeader className={SETTINGS_HEADER_CLASSNAME}>
                     <CardTitle className="flex items-center gap-2">
                         <Calendar className="h-5 w-5 text-mint" />
-                        Calendario automatico
+                        Calendario automático
                     </CardTitle>
                     <CardDescription>
                         El sistema rota equipos por todos los roles para mantener equilibrio y justicia.
@@ -268,9 +268,9 @@ export function TabPuntuacion({
                 <CardContent className="space-y-4">
                     <div className="rounded-lg border border-lme-border bg-[rgba(28,25,21,0.52)] p-4">
                         <ul className="list-disc space-y-1.5 pl-5 text-sm text-sub">
-                            <li>Se necesitan al menos {rolesPerMatch} equipos para generar jornadas automaticas con este formato.</li>
+                            <li>Se necesitan al menos {rolesPerMatch} equipos para generar jornadas automáticas con este formato.</li>
                             <li>El esquema de roles activo se aplica a toda la liga una vez bloqueado.</li>
-                            <li>El reparto de roles usa rotacion para igualar oportunidades de puntuacion.</li>
+                            <li>El reparto de roles usa rotación para igualar oportunidades de puntuación.</li>
                         </ul>
                     </div>
                     <Button variant="outline" asChild>

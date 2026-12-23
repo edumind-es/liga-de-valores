@@ -55,7 +55,7 @@ export const partidoPublicoApi = {
     submitMarcador: async (
         pin: string,
         marcador: Record<string, unknown>,
-        evaluacion: EvaluacionPublica,
+        evaluacion: Partial<EvaluacionPublica>,
         observaciones?: string
     ): Promise<{ message: string; pending_id: number }> => {
         const response = await apiClient.client.post(`/public/partido/${pin}/marcador`, {

@@ -107,7 +107,7 @@ export default function EquiposConfig({ equipos, onChange }: EquiposConfigProps)
                                     id={`rol-${equipo.id}`}
                                     value={equipo.rol}
                                     onChange={(e) => updateEquipo(equipo.id, 'rol', e.target.value)}
-                                    className="w-full px-3 py-2 rounded-md border border-paper/20 bg-paper/5 text-ink focus:border-mint focus:ring-1 focus:ring-mint"
+                                    className="form-control"
                                 >
                                     {ROLES.map(role => (
                                         <option key={role.value} value={role.value}>

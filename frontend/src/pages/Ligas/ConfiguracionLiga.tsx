@@ -283,7 +283,7 @@ export default function ConfiguracionLiga() {
         try {
             await ligasApi.update(ligaId, { email_fichas: emailFichas.trim() });
             await invalidateLigaQueries();
-            toast.success('Email de recepcion actualizado');
+            toast.success('Email de recepción actualizado');
         } catch {
             toast.error('Error al actualizar el email');
         } finally {
@@ -297,7 +297,7 @@ export default function ConfiguracionLiga() {
         try {
             await ligasApi.update(ligaId, { config });
             await invalidateLigaQueries();
-            toast.success('Idioma de envio actualizado');
+            toast.success('Idioma de envío actualizado');
         } catch {
             toast.error('Error al guardar idioma');
         } finally {
@@ -311,9 +311,9 @@ export default function ConfiguracionLiga() {
         try {
             await ligasApi.update(ligaId, { config });
             await invalidateLigaQueries();
-            toast.success('Sistema de puntuacion actualizado');
+            toast.success('Sistema de puntuación actualizado');
         } catch {
-            toast.error('Error al guardar puntuacion');
+            toast.error('Error al guardar puntuación');
         } finally {
             setIsUpdating(false);
         }
@@ -385,7 +385,7 @@ export default function ConfiguracionLiga() {
 
     const handleRolesPerMatchChange = (targetRolesPerMatch: 3 | 4 | 5) => {
         if (schemaLocked) {
-            toast.error('El esquema esta bloqueado y no permite cambios estructurales.');
+            toast.error('El esquema está bloqueado y no permite cambios estructurales.');
             return;
         }
         try {
@@ -397,7 +397,7 @@ export default function ConfiguracionLiga() {
 
     const handleAuxRoleChange = (slotKey: 'slot_3' | 'slot_4' | 'slot_5', roleCode: string) => {
         if (schemaLocked) {
-            toast.error('El esquema esta bloqueado y no permite cambios estructurales.');
+            toast.error('El esquema está bloqueado y no permite cambios estructurales.');
             return;
         }
         try {
@@ -410,7 +410,7 @@ export default function ConfiguracionLiga() {
     const handleSaveMatchRoleSchema = async () => {
         if (!liga) return;
         if (schemaLocked) {
-            toast.error('El esquema ya esta bloqueado.');
+            toast.error('El esquema ya está bloqueado.');
             return;
         }
 
@@ -431,7 +431,7 @@ export default function ConfiguracionLiga() {
     const handleLockMatchRoleSchema = async () => {
         if (!liga) return;
         if (schemaLocked) {
-            toast.error('El esquema ya esta bloqueado.');
+            toast.error('El esquema ya está bloqueado.');
             return;
         }
 
@@ -561,9 +561,9 @@ export default function ConfiguracionLiga() {
                 config,
             });
             await invalidateLigaQueries();
-            toast.success('Configuracion del portal de equipos guardada');
+            toast.success('Configuración del portal de equipos guardada');
         } catch {
-            toast.error('Error al guardar configuracion de equipos');
+            toast.error('Error al guardar configuración de equipos');
         } finally {
             setIsUpdating(false);
         }
@@ -642,7 +642,7 @@ export default function ConfiguracionLiga() {
 
     const handleDeleteLiga = async () => {
         if (!liga) return;
-        if (!window.confirm('Se eliminara la liga con sus equipos y partidos. Esta accion no se puede deshacer.')) {
+        if (!window.confirm('Se eliminará la liga con sus equipos y partidos. Esta acción no se puede deshacer.')) {
             return;
         }
 
@@ -694,9 +694,9 @@ export default function ConfiguracionLiga() {
             </Button>
 
             <PageHeader
-                eyebrow="Configuracion operativa"
-                title={`Configuracion de ${liga.nombre}`}
-                description="Organiza accesos de alumnado, portal de equipos y reglas de puntuacion en un solo espacio."
+                eyebrow="Configuración operativa"
+                title={`Configuración de ${liga.nombre}`}
+                description="Organiza accesos de alumnado, portal de equipos y reglas de puntuación en un solo espacio."
             >
                 <Badge variant="outline">Paso {activeTabIndex + 1} de {TAB_SECTIONS.length}</Badge>
                 <Badge variant={hasPublicPin ? 'success' : 'warning'}>
@@ -745,7 +745,7 @@ export default function ConfiguracionLiga() {
                     </CardContent>
                 </Card>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" role="tablist" aria-label="Secciones de configuracion de liga">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" role="tablist" aria-label="Secciones de configuración de liga">
                     {TAB_SECTIONS.map((section) => {
                         const isActive = activeTab === section.value;
                         const meta = TAB_META[section.value];
