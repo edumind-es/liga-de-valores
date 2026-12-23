@@ -87,6 +87,14 @@ jobs:
           cd backend
           python -m py_compile app/main.py app/api/v1/auth.py app/utils/security.py
           echo "Backend sanity checks passed"
+      # Suite completa con SQLite en memoria (conftest.py fija DATABASE_URL
+      # y desactiva rate limiting; no necesita servicios externos)
+      - name: Run pytest suite
+        env:
+          SECRET_KEY: ci-test-secret-key
+        run: |
+          cd backend
+          python -m pytest app/tests -q --cov=app --cov-report=term-missing:skip-covered
 
   migration-safety:
     needs: versioning
