@@ -11,23 +11,23 @@ import type { LucideIcon } from 'lucide-react';
 import { Key, Settings, Trophy, UserPlus, Users } from 'lucide-react';
 import type { MatchRoleSchema, MatchRoleSlotKey } from '@/types/liga';
 
-export const DEFAULT_TEAM_ROLES = ['Capitan/a', 'Entrenador/a', 'Arbitro/a', 'Tutor/a de grada', 'Preparador/a fisico/a'];
+export const DEFAULT_TEAM_ROLES = ['Capitán/a', 'Entrenador/a', 'Árbitro/a', 'Tutor/a de grada', 'Preparador/a físico/a'];
 
 export const DEFAULT_TEAM_COMMITMENTS: Record<string, string[]> = {
-    'Capitan/a': ['Liderar con respeto', 'Dar ejemplo al equipo', 'Comunicar incidencias al profesorado'],
+    'Capitán/a': ['Liderar con respeto', 'Dar ejemplo al equipo', 'Comunicar incidencias al profesorado'],
     'Entrenador/a': ['Organizar alineaciones', 'Gestionar cambios durante el partido', 'Fomentar juego limpio'],
-    'Arbitro/a': ['Aplicar normas con imparcialidad', 'Mantener el control del encuentro', 'Explicar decisiones con calma'],
-    'Tutor/a de grada': ['Promover animacion respetuosa', 'Evitar burlas o insultos', 'Cuidar el clima de convivencia'],
-    'Preparador/a fisico/a': ['Coordinar calentamiento', 'Prevenir riesgos', 'Acompanhar la vuelta a la calma'],
+    'Árbitro/a': ['Aplicar normas con imparcialidad', 'Mantener el control del encuentro', 'Explicar decisiones con calma'],
+    'Tutor/a de grada': ['Promover animación respetuosa', 'Evitar burlas o insultos', 'Cuidar el clima de convivencia'],
+    'Preparador/a físico/a': ['Coordinar calentamiento', 'Prevenir riesgos', 'Acompañar la vuelta a la calma'],
 };
 
 export const MATCH_ROLE_OPTIONS = [
-    { code: 'arbitro', label: 'Arbitro', scoring_category: 'arbitraje' },
+    { code: 'arbitro', label: 'Árbitro', scoring_category: 'arbitraje' },
     { code: 'grada_local', label: 'Tutor de grada local', scoring_category: 'grada' },
     { code: 'grada_visitante', label: 'Tutor de grada visitante', scoring_category: 'grada' },
-    { code: 'staff_tecnico', label: 'Staff tecnico', scoring_category: 'staff' },
-    { code: 'staff_tecnico_local', label: 'Staff tecnico local', scoring_category: 'staff' },
-    { code: 'staff_tecnico_visitante', label: 'Staff tecnico visitante', scoring_category: 'staff' },
+    { code: 'staff_tecnico', label: 'Staff técnico', scoring_category: 'staff' },
+    { code: 'staff_tecnico_local', label: 'Staff técnico local', scoring_category: 'staff' },
+    { code: 'staff_tecnico_visitante', label: 'Staff técnico visitante', scoring_category: 'staff' },
     { code: 'cronometrista', label: 'Cronometrista', scoring_category: 'staff' },
     { code: 'delegado', label: 'Delegado', scoring_category: 'staff' },
 ];
@@ -64,7 +64,7 @@ export const DEFAULT_MATCH_SCHEMA: MatchRoleSchema = {
             slot_key: 'slot_3',
             slot_order: 3,
             role_code: 'arbitro',
-            role_label: 'Arbitro',
+            role_label: 'Árbitro',
             scoring_category: 'arbitraje',
             is_required: true,
             evaluation_enabled: true,

@@ -33,6 +33,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
+import { isModoAula } from '@/api/client';
 
 interface DomainLink {
     to: string;
@@ -76,7 +77,8 @@ export function Navbar() {
 
         const admin: DomainLink[] = user?.is_superuser
             ? [
-                { to: '/admin/proposals', label: t('nav.proposals'), shortLabel: t('nav.proposals', 'Propuestas'), icon: Shield },
+                // Propuestas de deporte: solo en liga.edumind.es
+                ...(isModoAula() ? [] : [{ to: '/admin/proposals', label: t('nav.proposals'), shortLabel: t('nav.proposals', 'Propuestas'), icon: Shield }]),
                 { to: '/admin/sports', label: t('nav.sports'), shortLabel: t('nav.sports', 'Deportes'), icon: Shield },
                 { to: '/admin/users', label: t('nav.users'), shortLabel: t('nav.users', 'Usuarios'), icon: Shield },
                 { to: '/admin/teams', label: t('nav.teams'), shortLabel: t('nav.teams', 'Equipos'), icon: Shield },
@@ -159,9 +161,9 @@ export function Navbar() {
                     <div id="mobile-primary-nav" className="flex flex-col gap-3 w-full">
                         {isAuthenticated ? (
                             <>
-                                {renderDomainGroup(t('nav.groupManage', 'Gestion'), domainLinks.manage)}
+                                {renderDomainGroup(t('nav.groupManage', 'Gestión'), domainLinks.manage)}
                                 {renderDomainGroup(t('nav.groupContent', 'Contenido'), domainLinks.content)}
-                                {renderDomainGroup(t('nav.groupAdmin', 'Administracion'), domainLinks.admin, true)}
+                                {renderDomainGroup(t('nav.groupAdmin', 'Administración'), domainLinks.admin, true)}
                             </>
                         ) : (
                             <section className="flex flex-col lg:flex-row gap-1 w-full lg:w-auto">
@@ -278,7 +280,7 @@ export function Navbar() {
                                                 variant="ghost"
                                                 size="sm"
                                                 className={`nav-link flex items-center gap-1.5 ${adminActive ? 'active' : ''}`}
-                                                aria-label={t('nav.groupAdmin', 'Administracion')}
+                                                aria-label={t('nav.groupAdmin', 'Administración')}
                                             >
                                                 <Layers3 className="h-4 w-4" aria-hidden="true" />
                                                 <span>{t('nav.groupAdmin', 'Admin')}</span>

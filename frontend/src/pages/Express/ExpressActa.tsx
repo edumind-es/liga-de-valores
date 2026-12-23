@@ -386,9 +386,9 @@ export default function ExpressActa() {
                                     <div className="mt-2 text-4xl font-bold text-emerald-800">{marcadorLocal}</div>
                                 </div>
                                 <div className="text-center text-2xl font-bold text-slate-400">-</div>
-                                <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-center">
-                                    <div className="text-sm font-medium text-sky-700">Visitante · {visitanteTeam?.nombre}</div>
-                                    <div className="mt-2 text-4xl font-bold text-sky-800">{marcadorVisitante}</div>
+                                <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-center">
+                                    <div className="text-sm font-medium text-blue-700">Visitante · {visitanteTeam?.nombre}</div>
+                                    <div className="mt-2 text-4xl font-bold text-blue-800">{marcadorVisitante}</div>
                                 </div>
                             </div>
                         </div>
@@ -405,7 +405,7 @@ export default function ExpressActa() {
                                     <PrintableScoreCard
                                         label={`Visitante · ${visitanteTeam?.nombre || 'Equipo visitante'}`}
                                         value={`${evaluaciones.juego_limpio.visitante}/10`}
-                                        toneClassName="border-sky-200 bg-sky-50 text-sky-800"
+                                        toneClassName="border-blue-200 bg-blue-50 text-blue-800"
                                     />
                                 </div>
                             </section>
@@ -446,19 +446,19 @@ export default function ExpressActa() {
                                         </div>
                                     </div>
 
-                                    <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4">
-                                        <p className="text-sm font-semibold text-sky-800">
+                                    <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4">
+                                        <p className="text-sm font-semibold text-blue-800">
                                             {gradaVisitanteTeam ? `Grada visitante · ${gradaVisitanteTeam.nombre}` : 'Grada visitante sin equipo asignado'}
                                         </p>
                                         <div className="mt-3 space-y-2 text-sm text-slate-700">
                                             {GRADA_CRITERIA.map((criteria) => (
                                                 <div key={criteria} className="flex items-center justify-between gap-3">
                                                     <span>{GRADA_LABELS[criteria]}</span>
-                                                    <span className="font-semibold text-sky-900">{evaluaciones.grada.visitante[criteria]}/10</span>
+                                                    <span className="font-semibold text-blue-900">{evaluaciones.grada.visitante[criteria]}/10</span>
                                                 </div>
                                             ))}
                                         </div>
-                                        <div className="mt-3 border-t border-sky-200 pt-3 text-sm font-semibold text-sky-900">
+                                        <div className="mt-3 border-t border-blue-200 pt-3 text-sm font-semibold text-blue-900">
                                             Media: {gradaVisitanteAverage}/10
                                         </div>
                                     </div>

@@ -40,14 +40,13 @@ from app.services.submission_policy_service import (
 from app.core.cryptography import crypto
 from app.core.rate_limit import limiter
 from app.config import settings
+from app.utils.dibujos import GRAPHICS_PATH, SUBMISSIONS_PATH
 from app.utils.upload_validation import validate_upload_file
 
 router = APIRouter()
 
 
-# Paths de almacenamiento
-SUBMISSIONS_PATH = "/app/static/submissions"
-GRAPHICS_PATH = "/app/static/submissions/graphics"
+# Paths de almacenamiento: SUBMISSIONS_PATH y GRAPHICS_PATH vienen de app.utils.dibujos
 MAX_GRAPHICS_UPLOAD_BYTES = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
 ALLOWED_GRAPHICS_MIME_TYPES = {"image/png", "image/jpeg", "image/webp"}
 GRAPHICS_EXTENSION_MAP = {

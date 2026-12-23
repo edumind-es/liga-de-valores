@@ -21,7 +21,7 @@ import { User, Users, Volume2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { type Equipo, type TipoDeporte, type Marcador } from '@/types/liga';
-import { getImageUrl } from '@/utils/url';
+import { getTeamLogoUrl } from '@/utils/url';
 import { playGoal } from '@/lib/audio';
 
 interface ScoreboardProps {
@@ -261,9 +261,9 @@ export function Scoreboard({
                     <div className="flex-1 flex flex-col items-center text-center space-y-4">
                         <div className="relative group w-32 h-32 flex items-center justify-center">
                             <div className="absolute -inset-4 bg-gradient-to-r from-mint to-sky rounded-full opacity-20 group-hover:opacity-40 blur-xl transition-opacity duration-500"></div>
-                            {equipoLocal.logo_filename ? (
+                            {getTeamLogoUrl(equipoLocal) ? (
                                 <img
-                                    src={getImageUrl(`/static/uploads/${equipoLocal.logo_filename}`)}
+                                    src={getTeamLogoUrl(equipoLocal)}
                                     alt={equipoLocal.nombre}
                                     className="w-full h-full object-contain relative z-10"
                                 />
@@ -316,9 +316,9 @@ export function Scoreboard({
                     <div className="flex-1 flex flex-col items-center text-center space-y-4">
                         <div className="relative group w-32 h-32 flex items-center justify-center">
                             <div className="absolute -inset-4 bg-gradient-to-r from-vio to-edufis-mental-end rounded-full opacity-20 group-hover:opacity-40 blur-xl transition-opacity duration-500"></div>
-                            {equipoVisitante.logo_filename ? (
+                            {getTeamLogoUrl(equipoVisitante) ? (
                                 <img
-                                    src={getImageUrl(`/static/uploads/${equipoVisitante.logo_filename}`)}
+                                    src={getTeamLogoUrl(equipoVisitante)}
                                     alt={equipoVisitante.nombre}
                                     className="w-full h-full object-contain relative z-10"
                                 />

@@ -29,6 +29,7 @@ from app.models.tipo_deporte import TipoDeporte
 from app.models.user import User
 from app.services.pdf_generator import generate_wiki_pdf, generate_game_sheet_pdf, fetch_pictograms_bulk
 from app.services.publish_pages import error_page as _error_page, success_page as _success_page
+from app.utils.dibujos import resolver_ruta_dibujo
 
 router = APIRouter()
 
@@ -482,7 +483,7 @@ async def list_wiki_games(
             "sport_name": sport_name,
             "sport_categoria": sport_categoria,
             "docente_nombre": sub.docente_nombre,
-            "has_graphics": bool(sub.representacion_grafica),
+            "has_graphics": resolver_ruta_dibujo(sub.representacion_grafica) is not None,
             "has_pictograms": bool(sub.pictogramas_materiales or sub.pictogramas_reglas),
             "published_at": sub.published_at.isoformat() if sub.published_at else None
         })
@@ -531,7 +532,7 @@ async def get_wiki_game_detail(
         "reglas": submission.reglas,
         "pictogramas_materiales": submission.pictogramas_materiales,
         "pictogramas_reglas": submission.pictogramas_reglas,
-        "has_graphics": bool(submission.representacion_grafica),
+        "has_graphics": resolver_ruta_dibujo(submission.representacion_grafica) is not None,
         "docente_nombre": submission.docente_nombre,
         "published_at": submission.published_at.isoformat() if submission.published_at else None,
         "taxonomias": [
@@ -607,11 +608,12 @@ async def get_wiki_game_graphics(
     if not submission.representacion_grafica:
         raise HTTPException(status_code=404, detail="Esta ficha no tiene representación gráfica")
     
-    if not os.path.exists(submission.representacion_grafica):
+    ruta_dibujo = resolver_ruta_dibujo(submission.representacion_grafica)
+    if ruta_dibujo is None:
         raise HTTPException(status_code=404, detail="Archivo de imagen no encontrado")
     
     # Determinar tipo MIME
-    ext = submission.representacion_grafica.split('.')[-1].lower()
+    ext = ruta_dibujo.split('.')[-1].lower()
     mime_types = {
         'png': 'image/png',
         'jpg': 'image/jpeg',
@@ -621,7 +623,7 @@ async def get_wiki_game_graphics(
     }
     media_type = mime_types.get(ext, 'image/png')
     
-    with open(submission.representacion_grafica, 'rb') as f:
+    with open(ruta_dibujo, 'rb') as f:
         content = f.read()
     
     return StreamingResponse(
@@ -716,7 +718,7 @@ async def list_fichas_by_liga(
             "email_error": sub.email_error,
             "is_public": sub.is_public,
             "moderation_required": sub.moderation_required,
-            "has_graphics": bool(sub.representacion_grafica),
+            "has_graphics": resolver_ruta_dibujo(sub.representacion_grafica) is not None,
         })
 
     # Resumen rápido de la liga
@@ -934,9 +936,10 @@ async def export_fichas_zip(
 
             # Leer imagen desde disco si existe
             graphics_content = None
-            if sub.representacion_grafica and os.path.exists(sub.representacion_grafica):
+            ruta_dibujo = resolver_ruta_dibujo(sub.representacion_grafica)
+            if ruta_dibujo:
                 try:
-                    with open(sub.representacion_grafica, "rb") as img_f:
+                    with open(ruta_dibujo, "rb") as img_f:
                         graphics_content = img_f.read()
                 except Exception:
                     pass

@@ -63,7 +63,7 @@ export function NotasPartido({ notas, isLoadingNotas, isModeratingNota, onModera
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2 mb-1.5">
                                                     <span className="inline-flex items-center rounded-md border border-lme-border/60 bg-[rgba(32,28,23,0.6)] px-2 py-0.5 text-[10px] text-sub uppercase tracking-wider">
-                                                        {nota.tipo}
+                                                        {nota.tipo === 'observacion' ? 'Observación' : nota.tipo}
                                                     </span>
                                                     <span className="text-[10px] text-sub">
                                                         {nota.origen === 'publico' ? 'Vía PIN (alumnado)' : 'Docente'}

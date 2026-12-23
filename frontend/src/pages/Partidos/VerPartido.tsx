@@ -23,6 +23,7 @@ import { partidosApi } from '../../api/partidos';
 import { type PartidoDetailed, type PartidoResponse, type Marcador, type PartidoNota } from '../../types/liga';
 import { Trophy, Medal, FileText, Users, Eye, WifiOff, Download, Upload, MessageSquare } from 'lucide-react';
 import ScoreboardDisplay from '../Express/scoreboard/ScoreboardDisplay';
+import { formatFechaPartido } from '@/utils/fechas';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -81,7 +82,7 @@ export default function VerPartido() {
     const rolesPerMatch = getRolesPerMatch(liga?.match_role_schema);
     const showSlot4 = rolesPerMatch >= 4;
     const showSlot5 = rolesPerMatch >= 5;
-    const slot3Label = getSlotRoleLabel(liga?.match_role_schema, 'slot_3', 'Arbitro');
+    const slot3Label = getSlotRoleLabel(liga?.match_role_schema, 'slot_3', 'Árbitro');
     const slot4Label = getSlotRoleLabel(liga?.match_role_schema, 'slot_4', 'Rol local de apoyo');
     const slot5Label = getSlotRoleLabel(liga?.match_role_schema, 'slot_5', 'Rol visitante de apoyo');
     const roleCardsGridClass = showSlot5 ? 'md:grid-cols-3' : showSlot4 ? 'md:grid-cols-2' : 'md:grid-cols-1';
@@ -595,6 +596,8 @@ export default function VerPartido() {
 
     const handleMarcadorUpdate = useCallback((updates: Record<string, unknown>) => {
         if (!partido) return;
+        // El resultado de un partido finalizado ya está en la clasificación
+        if (partido.finalizado) return;
         const mergedMarcador = { ...marcadorRef.current, ...updates };
         marcadorRef.current = mergedMarcador;
         pendingMarcadorRef.current = mergedMarcador;
@@ -643,15 +646,7 @@ export default function VerPartido() {
     }
     if (!partido) return <div className="p-8 text-center">Partido no encontrado</div>;
     const evaluacionCompleta = Boolean(partido.evaluacion_completa);
-    const formattedMatchDate = partido.fecha_hora
-        ? new Date(partido.fecha_hora).toLocaleString('es-ES', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-        })
-        : 'Fecha pendiente';
+    const formattedMatchDate = formatFechaPartido(partido.fecha_hora) || 'Fecha pendiente';
     const syncStatusLabel = !isOnline
         ? 'Offline'
         : isOfflineData
@@ -666,7 +661,7 @@ export default function VerPartido() {
             : pendingCount > 0 || conflictCount > 0
                 ? `${pendingCount} pendientes`
                 : 'Sincronizado';
-    const evaluationModeLabel = liga?.modo_evaluacion === 'personalizado' ? 'Personalizada' : 'Clasica';
+    const evaluationModeLabel = liga?.modo_evaluacion === 'personalizado' ? 'Personalizada' : 'Clásica';
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -698,14 +693,14 @@ export default function VerPartido() {
                 </Link>
             </div>
 
-            <div className="mb-8 flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
-                <div className="flex items-start gap-4">
+            <div className="mb-8 flex flex-col gap-6 2xl:flex-row 2xl:items-start 2xl:justify-between">
+                <div className="flex min-w-0 flex-1 items-start gap-4">
                     <SportAvatar nombre={partido.tipo_deporte.nombre} logoFile={partido.tipo_deporte.logo_file} className="h-16 w-16 shrink-0" />
                     <PageHeader
                         eyebrow="Detalle de partido"
                         title={`${partido.equipo_local.nombre} vs ${partido.equipo_visitante.nombre}`}
                         description={`${partido.tipo_deporte.nombre} · ${formattedMatchDate}`}
-                        className="mb-0"
+                        className="mb-0 min-w-0 flex-1"
                     >
                         <Badge variant={partido.finalizado ? 'success' : 'warning'}>
                             {partido.finalizado ? 'Finalizado' : 'Pendiente'}
@@ -717,7 +712,7 @@ export default function VerPartido() {
                     </PageHeader>
                 </div>
 
-                <div className="flex flex-wrap gap-2 xl:max-w-[44rem] xl:justify-end">
+                <div className="flex flex-wrap gap-2 2xl:max-w-[40rem] 2xl:justify-end">
                     {partido.tipo_deporte.vt_file && (
                         <Button
                             variant="outline"
@@ -882,28 +877,28 @@ export default function VerPartido() {
                 <MetricCard
                     label="Estado"
                     value={partido.finalizado ? 'Cerrado' : 'Abierto'}
-                    support={evaluacionCompleta ? 'Evaluacion completa' : 'Evaluacion pendiente'}
+                    support={evaluacionCompleta ? 'Evaluación completa' : 'Evaluación pendiente'}
                     icon={Trophy}
                     tone={partido.finalizado ? 'mint' : 'amber'}
                 />
                 <MetricCard
-                    label="Sincronizacion"
+                    label="Sincronización"
                     value={syncStatusLabel}
                     support={syncSupportText}
                     icon={WifiOff}
                     tone={syncStatusLabel === 'Online' ? 'sky' : 'amber'}
                 />
                 <MetricCard
-                    label="Evaluacion"
+                    label="Evaluación"
                     value={evaluationModeLabel}
-                    support={liga?.modo_evaluacion === 'personalizado' ? 'Rubrica dinamica' : 'Bloque clasico'}
+                    support={liga?.modo_evaluacion === 'personalizado' ? 'Rúbrica dinámica' : 'Bloque clásico'}
                     icon={Medal}
                     tone="vio"
                 />
                 <MetricCard
                     label="Formato"
                     value={`${rolesPerMatch} roles`}
-                    support="Distribucion activa del partido"
+                    support="Distribución activa del partido"
                     icon={Users}
                     tone="slate"
                 />
@@ -912,7 +907,7 @@ export default function VerPartido() {
             {!partido.finalizado && (
                 <Card className="mb-6 border-sky/30 bg-sky/10">
                     <CardContent className="p-4">
-                        <p className="text-sm font-medium text-sky-100">
+                        <p className="text-sm font-medium text-ink">
                             El marcador y la evaluación se guardan en tiempo real, pero la clasificación y el acta final se consolidan al pulsar "Finalizar Partido".
                         </p>
                     </CardContent>
@@ -936,14 +931,25 @@ export default function VerPartido() {
 
             {/* Sport-Specific Scoreboard with Timer */}
             <div className="mb-8">
-                <ScoreboardDisplay
-                    tipo={partido.tipo_deporte.tipo_marcador}
-                    marcador={marcador}
-                    config={partido.tipo_deporte.config ?? undefined}
-                    onUpdate={handleMarcadorUpdate}
-                    equipoLocalNombre={partido.equipo_local.nombre}
-                    equipoVisitanteNombre={partido.equipo_visitante.nombre}
-                />
+                {partido.finalizado && (
+                    <p className="mb-3 rounded-md border border-lme-border bg-[rgba(30,27,22,0.74)] px-4 py-3 text-sm text-sub" role="status">
+                        Partido finalizado: el marcador queda cerrado y ya no se puede modificar.
+                    </p>
+                )}
+                {/* fieldset disabled desactiva de una vez todos los botones del marcador y del cronómetro */}
+                <fieldset
+                    disabled={partido.finalizado}
+                    className="min-w-0 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40"
+                >
+                    <ScoreboardDisplay
+                        tipo={partido.tipo_deporte.tipo_marcador}
+                        marcador={marcador}
+                        config={partido.tipo_deporte.config ?? undefined}
+                        onUpdate={handleMarcadorUpdate}
+                        equipoLocalNombre={partido.equipo_local.nombre}
+                        equipoVisitanteNombre={partido.equipo_visitante.nombre}
+                    />
+                </fieldset>
             </div>
 
             <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'marcador' | 'evaluacion' | 'notas')} className="space-y-4">
@@ -954,7 +960,7 @@ export default function VerPartido() {
                     </TabsTrigger>
                     <TabsTrigger value="evaluacion" className="min-h-[3rem] rounded-xl">
                         <Medal className="mr-2 h-4 w-4" />
-                        Evaluacion educativa
+                        Evaluación educativa
                     </TabsTrigger>
                     <TabsTrigger value="notas" className="relative min-h-[3rem] rounded-xl">
                         <MessageSquare className="mr-2 h-4 w-4" />

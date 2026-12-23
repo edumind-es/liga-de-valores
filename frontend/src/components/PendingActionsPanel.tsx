@@ -74,6 +74,15 @@ function asRecord(value: unknown): Record<string, unknown> {
         : {};
 }
 
+// Convierte claves internas del marcador («goles_local») en texto legible («Goles · Delfines»)
+function etiquetaMarcador(key: string, local: string, visitante: string): string {
+    const lado = key.match(/^(.*)_(local|visitante)$/);
+    const base = (lado ? lado[1] : key).replace(/_/g, ' ').trim();
+    const texto = base.charAt(0).toUpperCase() + base.slice(1);
+    if (!lado) return texto;
+    return `${texto} · ${lado[2] === 'local' ? local || 'Local' : visitante || 'Visitante'}`;
+}
+
 function renderValue(value: unknown): string {
     if (typeof value === 'boolean') return value ? 'Sí' : 'No';
     if (typeof value === 'number') return String(value);
@@ -257,7 +266,7 @@ export default function PendingActionsPanel({ ligaId }: PendingActionsPanelProps
             <Dialog open={!!selectedAction} onOpenChange={(open) => !open && setSelectedAction(null)}>
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
-                        <DialogTitle>Revisar Solicitud</DialogTitle>
+                        <DialogTitle>Revisar solicitud</DialogTitle>
                         <DialogDescription>
                             {selectedAction && ACTION_TYPE_LABELS[selectedAction.action_type]?.label}
                         </DialogDescription>
@@ -269,7 +278,7 @@ export default function PendingActionsPanel({ ligaId }: PendingActionsPanelProps
                                 <div className="flex justify-center p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
                                     <img
                                         src={String(selectedAction.data_json.logo_url)}
-                                        alt="Logo preview"
+                                        alt="Vista previa del logo"
                                         className="max-w-[200px] max-h-[200px] rounded"
                                     />
                                 </div>
@@ -278,13 +287,27 @@ export default function PendingActionsPanel({ ligaId }: PendingActionsPanelProps
                             <div className="text-sm space-y-2">
                                 <p><strong>Descripción:</strong> {selectedAction.description || 'Sin descripción'}</p>
                                 <p><strong>Fecha:</strong> {formatDate(selectedAction.created_at)}</p>
-                                <p><strong>ID destino:</strong> {selectedAction.target_id}</p>
                             </div>
 
                             {selectedAction.action_type === 'marcador_partido' && (() => {
                                 const data = asRecord(selectedAction.data_json);
                                 const marcador = asRecord(data.marcador);
                                 const evaluacion = asRecord(data.evaluacion);
+                                const nombreLocal = typeof data.equipo_local === 'string' ? data.equipo_local : '';
+                                const nombreVisitante = typeof data.equipo_visitante === 'string' ? data.equipo_visitante : '';
+                                // Solo los roles que tienen equipo asignado en este partido
+                                const roles = [
+                                    { titulo: 'Equipo arbitral', nombre: data.arbitro, Icono: ShieldCheck },
+                                    { titulo: 'Grada local', nombre: data.tutor_grada_local, Icono: Users },
+                                    { titulo: 'Grada visitante', nombre: data.tutor_grada_visitante, Icono: Users },
+                                ].filter((rol) => Boolean(rol.nombre));
+                                // Tampoco sus notas: el formulario antiguo las enviaba con el valor por defecto
+                                const evaluacionVisible = Object.entries(evaluacion).filter(([key]) => {
+                                    if (key.startsWith('arbitro_')) return Boolean(data.arbitro);
+                                    if (key.startsWith('grada_') && key.endsWith('_local')) return Boolean(data.tutor_grada_local);
+                                    if (key.startsWith('grada_') && key.endsWith('_visitante')) return Boolean(data.tutor_grada_visitante);
+                                    return true;
+                                });
 
                                 return (
                                     <div className="space-y-4 rounded-lg border border-lme-border bg-lme-surface-soft p-4">
@@ -299,47 +322,37 @@ export default function PendingActionsPanel({ ligaId }: PendingActionsPanelProps
                                             </div>
                                         </div>
 
-                                        <div className="grid gap-2 text-sm md:grid-cols-3">
-                                            <div className="rounded-md border border-lme-border p-3">
-                                                <p className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-                                                    <ShieldCheck className="h-4 w-4" />
-                                                    Equipo arbitral
-                                                </p>
-                                                <p className="font-semibold">{renderValue(data.arbitro || 'No asignado')}</p>
+                                        {roles.length > 0 && (
+                                            <div className={`grid gap-2 text-sm ${roles.length === 3 ? 'md:grid-cols-3' : roles.length === 2 ? 'md:grid-cols-2' : ''}`}>
+                                                {roles.map(({ titulo, nombre, Icono }) => (
+                                                    <div key={titulo} className="rounded-md border border-lme-border p-3">
+                                                        <p className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
+                                                            <Icono className="h-4 w-4" />
+                                                            {titulo}
+                                                        </p>
+                                                        <p className="font-semibold">{renderValue(nombre)}</p>
+                                                    </div>
+                                                ))}
                                             </div>
-                                            <div className="rounded-md border border-lme-border p-3">
-                                                <p className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-                                                    <Users className="h-4 w-4" />
-                                                    Grada local
-                                                </p>
-                                                <p className="font-semibold">{renderValue(data.tutor_grada_local || 'No asignada')}</p>
-                                            </div>
-                                            <div className="rounded-md border border-lme-border p-3">
-                                                <p className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-                                                    <Users className="h-4 w-4" />
-                                                    Grada visitante
-                                                </p>
-                                                <p className="font-semibold">{renderValue(data.tutor_grada_visitante || 'No asignada')}</p>
-                                            </div>
-                                        </div>
+                                        )}
 
                                         <div>
                                             <p className="mb-2 text-sm font-semibold">Marcador propuesto</p>
                                             <div className="grid max-h-40 gap-2 overflow-auto rounded-md bg-background/60 p-3 text-xs md:grid-cols-2">
                                                 {Object.entries(marcador).map(([key, value]) => (
                                                     <div key={key} className="flex justify-between gap-3">
-                                                        <span className="text-muted-foreground">{key}</span>
+                                                        <span className="text-muted-foreground">{etiquetaMarcador(key, nombreLocal, nombreVisitante)}</span>
                                                         <span className="font-semibold">{renderValue(value)}</span>
                                                     </div>
                                                 ))}
                                             </div>
                                         </div>
 
-                                        {Object.keys(evaluacion).length > 0 && (
+                                        {evaluacionVisible.length > 0 && (
                                             <div>
                                                 <p className="mb-2 text-sm font-semibold">Evaluación educativa propuesta</p>
                                                 <div className="grid gap-2 rounded-md bg-background/60 p-3 text-xs md:grid-cols-2">
-                                                    {Object.entries(evaluacion).map(([key, value]) => (
+                                                    {evaluacionVisible.map(([key, value]) => (
                                                         <div key={key} className="flex justify-between gap-3">
                                                             <span className="text-muted-foreground">{EVALUACION_LABELS[key] || key}</span>
                                                             <span className="font-semibold">{renderValue(value)}</span>

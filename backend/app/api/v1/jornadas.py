@@ -284,7 +284,7 @@ async def generar_calendario(
 
         if num_equipos < roles_per_match:
             raise ValueError(
-                f"Se requieren minimo {roles_per_match} equipos para formato de {roles_per_match} roles por partido"
+                f"Se requieren mínimo {roles_per_match} equipos para formato de {roles_per_match} roles por partido"
             )
 
         # FIX: Small leagues (<= 4 teams) MUST use All-vs-All to generate enough matches
@@ -298,7 +298,7 @@ async def generar_calendario(
                 tipo_deporte_id=tipo_deporte_id,
                 roles_per_match=roles_per_match,
             )
-            modo_usado = "Todas las combinaciones (Automatico para <= 4 equipos)"
+            modo_usado = "Todas las combinaciones (automático con 4 equipos o menos)"
         else:
             # Traditional Round-Robin mode
             partidos = await generar_calendario_jornada(
