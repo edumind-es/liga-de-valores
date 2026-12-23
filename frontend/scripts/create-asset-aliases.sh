@@ -65,11 +65,20 @@ if [[ -f "${PREVIOUS_ASSETS_FILE}" ]]; then
   while IFS= read -r previous_asset; do
     [[ -z "${previous_asset}" ]] && continue
 
-    # Expected pattern: <prefix>-<hash>.<ext>
-    if [[ "${previous_asset}" =~ ^(.+)-[A-Za-z0-9_-]+(\.(js|css))$ ]]; then
+    # Patrón esperado: <prefijo>-<hash>.<ext>. El hash de Vite tiene siempre
+    # 8 caracteres y puede contener guiones (p. ej. "AdminSports-DdGYRh-R.js"),
+    # así que se toma por longitud y no "hasta el último guion": de lo
+    # contrario el prefijo se lleva medio hash y el alias no se crea.
+    if [[ "${previous_asset}" =~ ^(.+)-[A-Za-z0-9_-]{8}(\.(js|css))$ ]]; then
       prefix="${BASH_REMATCH[1]}"
       ext="${BASH_REMATCH[2]}"
-      current_file="$(ls -1 "${ASSETS_DIR}/${prefix}"-*"${ext}" 2>/dev/null | head -n 1 || true)"
+      # Ocho "?" = exactamente un hash: "circle-" no debe casar con
+      # "circle-alert-". Se descartan los nombres del build anterior, que en
+      # dist solo pueden ser alias y no el fichero actual.
+      current_file="$(ls -1 "${ASSETS_DIR}/${prefix}"-????????"${ext}" 2>/dev/null \
+        | while IFS= read -r candidate; do
+            grep -qxF -- "$(basename "${candidate}")" "${PREVIOUS_ASSETS_FILE}" || { echo "${candidate}"; break; }
+          done || true)"
       if [[ -n "${current_file}" ]]; then
         if [[ "$(basename "${current_file}")" == "${previous_asset}" ]]; then
           continue

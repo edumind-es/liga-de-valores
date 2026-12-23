@@ -72,10 +72,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python 3.10
+      # 3.14 = misma versión que la imagen de producción (docker/backend/Dockerfile)
+      - name: Set up Python 3.14
         uses: actions/setup-python@v7
         with:
-          python-version: "3.10"
+          python-version: "3.14"
       - name: Install dependencies
         run: |
           cd backend
@@ -86,16 +87,39 @@ jobs:
           cd backend
           python -m py_compile app/main.py app/api/v1/auth.py app/utils/security.py
           echo "Backend sanity checks passed"
+      # Suite completa con SQLite en memoria (conftest.py fija DATABASE_URL
+      # y desactiva rate limiting; no necesita servicios externos)
+      - name: Run pytest suite
+        env:
+          SECRET_KEY: ci-test-secret-key
+        run: |
+          cd backend
+          python -m pytest app/tests -q --cov=app --cov-report=term-missing:skip-covered
 
   migration-safety:
     needs: versioning
     runs-on: ubuntu-latest
+    # Base de datos vacía, como la de una instalación nueva del modo aula
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: liga_ci
+          POSTGRES_USER: liga_ci
+          POSTGRES_PASSWORD: liga_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U liga_ci -d liga_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python 3.10
+      - name: Set up Python 3.14
         uses: actions/setup-python@v7
         with:
-          python-version: "3.10"
+          python-version: "3.14"
       - name: Validate Alembic migration safety
         run: |
           cd backend
@@ -106,16 +130,24 @@ jobs:
           echo "${HEADS}"
           COUNT="$(echo "${HEADS}" | grep -c '(head)' || true)"
           test "${COUNT}" -eq 1
+      - name: Migraciones desde cero cubren los modelos
+        env:
+          DATABASE_URL: postgresql+asyncpg://liga_ci:liga_ci@localhost:5432/liga_ci
+          SECRET_KEY: ci-solo-para-migraciones-0123456789abcdef0123456789abcdef
+        run: |
+          cd backend
+          alembic upgrade head
+          python scripts/check_schema_models.py
 
   security-backend:
     needs: versioning
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python 3.10
+      - name: Set up Python 3.14
         uses: actions/setup-python@v7
         with:
-          python-version: "3.10"
+          python-version: "3.14"
       - name: Install security scanners
         run: |
           cd backend
@@ -125,7 +157,11 @@ jobs:
       - name: pip-audit (fail on unresolved vulns)
         run: |
           cd backend
-          timeout 300 pip-audit -r requirements.txt --progress-spinner off --ignore-vuln CVE-2024-23342
+          # Excepción temporal: CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) de Pillow no
+          # tiene parche publicado y solo afecta a ImageMath, que el backend no usa.
+          # Retirar en cuanto salga una versión de Pillow que lo corrija.
+          timeout 300 pip-audit -r requirements.txt --progress-spinner off \
+            --ignore-vuln CVE-2026-137940
       - name: Bandit (high severity/high confidence)
         run: |
           cd backend
@@ -210,30 +246,6 @@ jobs:
           name: frontend-dist-public-${{ needs.versioning.outputs.public_version }}
           path: frontend/dist
           if-no-files-found: error
-
-  publish-public-backend-image:
-    needs: [versioning, test-backend, migration-safety, security-backend, security-container]
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish_public == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-      - name: Login to DockerHub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build and push backend (public/manual)
-        uses: docker/build-push-action@v7
-        with:
-          context: ./backend
-          file: ./docker/backend/Dockerfile
-          push: true
-          tags: |
-            user/liga-edumind-backend:v${{ needs.versioning.outputs.public_version }}
       - name: Public release summary
         run: |
           {

@@ -21,7 +21,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import ErrorBoundary from './components/ErrorBoundary';
 import { OfflineProvider } from './components/offline';
-import { refreshAuthenticatedSession } from './api/client';
+import { isModoAula, refreshAuthenticatedSession } from './api/client';
 
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
@@ -70,6 +70,7 @@ const FAQ = lazy(() => import('./pages/FAQ'));
 const DidacticExample = lazy(() => import('./pages/DidacticExample'));
 const PartidoPublico = lazy(() => import('@/pages/Public/PartidoPublico'));
 const PwaGuide = lazy(() => import('./pages/PwaGuide'));
+const InstalarCentro = lazy(() => import('./pages/InstalarCentro'));
 
 function RouteFallback() {
   return <div className="min-h-screen flex items-center justify-center">Cargando...</div>;
@@ -141,7 +142,8 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/proponer-deporte" element={<SportProposalPage />} />
+          {/* Proponer deportes es exclusivo de liga.edumind.es */}
+          {!isModoAula() && <Route path="/proponer-deporte" element={<SportProposalPage />} />}
 
           {/* Express Scoreboard - Public Routes */}
           <Route path="/express">
@@ -187,16 +189,18 @@ function App() {
           <Route path="/ejemplo-didactico" element={<DidacticExample />} />
 
           {/* Admin Routes */}
-          <Route
-            path="/admin/proposals"
-            element={
-              <ProtectedRoute>
-                <DashboardLayout>
-                  <AdminSportProposals />
-                </DashboardLayout>
-              </ProtectedRoute>
-            }
-          />
+          {!isModoAula() && (
+            <Route
+              path="/admin/proposals"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <AdminSportProposals />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+          )}
           <Route
             path="/admin/sports"
             element={
@@ -416,13 +420,17 @@ function App() {
           {/* Guia PWA */}
           <Route path="/pwa" element={<PwaGuide />} />
 
+          {/* Versión descargable para centros (modo aula) */}
+          <Route path="/instalar-centro" element={<InstalarCentro />} />
+
           {/* Rutas Públicas */}
           <Route path="/wiki-juegos" element={<WikiJuegos />} />
           <Route path="/wiki-juegos/:id" element={<FichaJuegoDetalle />} />
           <Route path="/repositorio-juegos" element={<RepositorioJuegos />} />
 
+          {/* El login por PIN trae su propia cabecera (PublicEditorialShell): va fuera de PublicLayout para no duplicarla */}
+          <Route path="/public/:ligaId/login" element={<PublicLogin />} />
           <Route path="/public" element={<PublicLayout />}>
-            <Route path=":ligaId/login" element={<PublicLogin />} />
             <Route path=":ligaId/dashboard" element={<PublicDashboard />} />
             <Route path=":ligaId/fichas/generar" element={<GeneradorFichas />} />
           </Route>

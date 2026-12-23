@@ -54,34 +54,58 @@ function normalizarEvaluacionPendiente(raw: Record<string, unknown> | null | und
     return next;
 }
 
+// En formatos de 3 o 4 roles no se envían notas de un rol que el partido no tiene
+function evaluacionDeRolesAsignados(evaluacion: EvaluacionPublica, partido: PartidoPublico): Partial<EvaluacionPublica> {
+    const filtrada: Partial<EvaluacionPublica> = { ...evaluacion };
+    for (const key of Object.keys(filtrada) as Array<keyof EvaluacionPublica>) {
+        const sinEquipo =
+            (key.startsWith('arbitro_') && !partido.arbitro_nombre) ||
+            (key.startsWith('grada_') && key.endsWith('_local') && !partido.tutor_grada_local_nombre) ||
+            (key.startsWith('grada_') && key.endsWith('_visitante') && !partido.tutor_grada_visitante_nombre);
+        if (sinEquipo) delete filtrada[key];
+    }
+    return filtrada;
+}
+
 function MapaRolesPartido({ partido }: { partido: PartidoPublico }) {
+    // En formatos de 3 o 4 roles hay bloques sin equipo: no se enseñan
+    const rolesAsignados = [partido.arbitro_nombre, partido.tutor_grada_local_nombre, partido.tutor_grada_visitante_nombre].filter(Boolean).length;
+    if (rolesAsignados === 0) return null;
+    const columnas = rolesAsignados === 3 ? 'md:grid-cols-3' : rolesAsignados === 2 ? 'md:grid-cols-2' : '';
+
     return (
         <Card variant="editorial" className="editorial-card">
-            <CardContent className="grid gap-3 p-4 md:grid-cols-3">
+            <CardContent className={`grid gap-3 p-4 ${columnas}`}>
+                {partido.arbitro_nombre && (
                 <div className="rounded-xl border border-[#b9c9df] bg-[#f5f8fc] p-3">
                     <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#315b8e]">
                         <ShieldCheck className="h-4 w-4" />
                         Equipo arbitral
                     </div>
-                    <p className="text-base font-bold text-[#1c1a16]">{partido.arbitro_nombre || 'No asignado'}</p>
+                    <p className="text-base font-bold text-[#1c1a16]">{partido.arbitro_nombre}</p>
                     <p className="mt-1 text-xs text-[#5c6f88]">El docente valida su evaluación educativa.</p>
                 </div>
+                )}
+                {partido.tutor_grada_local_nombre && (
                 <div className="rounded-xl border border-[#b9c9df] bg-[#f5f8fc] p-3">
                     <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#315b8e]">
                         <Users className="h-4 w-4" />
                         Tutoría grada local
                     </div>
-                    <p className="text-base font-bold text-[#1c1a16]">{partido.tutor_grada_local_nombre || 'No asignada'}</p>
+                    <p className="text-base font-bold text-[#1c1a16]">{partido.tutor_grada_local_nombre}</p>
                     <p className="mt-1 text-xs text-[#5c6f88]">Observa la grada de {partido.equipo_local}.</p>
                 </div>
+                )}
+                {partido.tutor_grada_visitante_nombre && (
                 <div className="rounded-xl border border-[#b9c9df] bg-[#f5f8fc] p-3">
                     <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#315b8e]">
                         <Users className="h-4 w-4" />
                         Tutoría grada visitante
                     </div>
-                    <p className="text-base font-bold text-[#1c1a16]">{partido.tutor_grada_visitante_nombre || 'No asignada'}</p>
+                    <p className="text-base font-bold text-[#1c1a16]">{partido.tutor_grada_visitante_nombre}</p>
                     <p className="mt-1 text-xs text-[#5c6f88]">Observa la grada de {partido.equipo_visitante}.</p>
                 </div>
+                )}
             </CardContent>
         </Card>
     );
@@ -170,11 +194,12 @@ function EvaluacionEducativaPublica({
                     ))}
                 </div>
 
+                {partido.arbitro_nombre && (
                 <div className="rounded-xl border border-[#b9c9df] bg-white p-4">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <p className="font-bold text-[#1c1a16]">Equipo arbitral</p>
-                            <p className="text-sm text-[#5c6f88]">{partido.arbitro_nombre || 'No asignado'}</p>
+                            <p className="text-sm text-[#5c6f88]">{partido.arbitro_nombre}</p>
                         </div>
                         <Badge variant="outline">0-10</Badge>
                     </div>
@@ -184,12 +209,15 @@ function EvaluacionEducativaPublica({
                         <ControlEscala label="Ayuda a que todos aprendan" value={evaluacion.arbitro_apoyo} max={10} onChange={(value) => onChange({ arbitro_apoyo: value })} />
                     </div>
                 </div>
+                )}
 
-                <div className="grid gap-4 md:grid-cols-2">
+                {(partido.tutor_grada_local_nombre || partido.tutor_grada_visitante_nombre) && (
+                <div className={`grid gap-4 ${partido.tutor_grada_local_nombre && partido.tutor_grada_visitante_nombre ? 'md:grid-cols-2' : ''}`}>
+                    {partido.tutor_grada_local_nombre && (
                     <div className="rounded-xl border border-[#b9c9df] bg-white p-4">
                         <p className="font-bold text-[#1c1a16]">Grada local</p>
                         <p className="mb-4 text-sm text-[#5c6f88]">
-                            Evalúa {partido.tutor_grada_local_nombre || 'equipo no asignado'} sobre la grada de {partido.equipo_local}.
+                            Evalúa a {partido.tutor_grada_local_nombre} sobre la grada de {partido.equipo_local}.
                         </p>
                         <div className="space-y-5">
                             <ControlEscala label="Anima de forma positiva" value={evaluacion.grada_animar_local} max={4} onChange={(value) => onChange({ grada_animar_local: value })} />
@@ -197,10 +225,12 @@ function EvaluacionEducativaPublica({
                             <ControlEscala label="Participa sin invadir" value={evaluacion.grada_participacion_local} max={4} onChange={(value) => onChange({ grada_participacion_local: value })} />
                         </div>
                     </div>
+                    )}
+                    {partido.tutor_grada_visitante_nombre && (
                     <div className="rounded-xl border border-[#b9c9df] bg-white p-4">
                         <p className="font-bold text-[#1c1a16]">Grada visitante</p>
                         <p className="mb-4 text-sm text-[#5c6f88]">
-                            Evalúa {partido.tutor_grada_visitante_nombre || 'equipo no asignado'} sobre la grada de {partido.equipo_visitante}.
+                            Evalúa a {partido.tutor_grada_visitante_nombre} sobre la grada de {partido.equipo_visitante}.
                         </p>
                         <div className="space-y-5">
                             <ControlEscala label="Anima de forma positiva" value={evaluacion.grada_animar_visitante} max={4} onChange={(value) => onChange({ grada_animar_visitante: value })} />
@@ -208,7 +238,9 @@ function EvaluacionEducativaPublica({
                             <ControlEscala label="Participa sin invadir" value={evaluacion.grada_participacion_visitante} max={4} onChange={(value) => onChange({ grada_participacion_visitante: value })} />
                         </div>
                     </div>
+                    )}
                 </div>
+                )}
 
                 <div className="space-y-2">
                     <Label className="flex items-center gap-2 text-[#4f4a41]">
@@ -341,7 +373,7 @@ export default function PartidoPublico() {
         if (!partido || !pinActivo) return;
         setIsSubmitting(true);
         try {
-            await partidoPublicoApi.submitMarcador(pinActivo, marcador, evaluacion, observaciones);
+            await partidoPublicoApi.submitMarcador(pinActivo, marcador, evaluacionDeRolesAsignados(evaluacion, partido), observaciones);
             setEnvioEnCola(false);
             setEnviado(true);
         } catch (error) {
@@ -358,7 +390,7 @@ export default function PartidoPublico() {
                 method: 'POST',
                 payload: {
                     marcador,
-                    evaluacion,
+                    evaluacion: evaluacionDeRolesAsignados(evaluacion, partido),
                     observaciones,
                 },
             });
@@ -591,7 +623,7 @@ export default function PartidoPublico() {
                                                     : 'border-[#a9bfdc]/40 bg-white text-[#5c6f88] hover:border-[#a9bfdc]'
                                             }`}
                                         >
-                                            {tipo}
+                                            {tipo === 'observacion' ? 'Observación' : tipo}
                                         </button>
                                     ))}
                                 </div>

@@ -38,6 +38,10 @@ export default {
                 vio:  "rgb(var(--vio-ch)  / <alpha-value>)",
                 ink:  "rgb(var(--ink-ch)  / <alpha-value>)",
                 sub:  "rgb(var(--sub-ch)  / <alpha-value>)",
+                // «paper» se usa como velo translúcido (bg-paper/5, border-paper/20) en el
+                // Marcador Exprés. No estaba definido y esas clases no pintaban nada.
+                // Toma el canal de la tinta para contrastar con el fondo en cada tema.
+                paper: "rgb(var(--ink-ch) / <alpha-value>)",
 
                 lme: {
                     primary: "var(--lme-primary)",

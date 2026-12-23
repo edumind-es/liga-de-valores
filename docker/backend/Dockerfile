@@ -32,7 +32,7 @@ COPY . .
 # Runtime directories and entrypoint
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh \
-    && mkdir -p /app/static/uploads /app/logs \
+    && mkdir -p /app/static/uploads /app/static/submissions/graphics /app/logs \
     && chown -R appuser:appgroup /app
 
 # Expose port

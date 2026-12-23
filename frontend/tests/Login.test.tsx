@@ -53,6 +53,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/api/client', () => ({
   getOidcStartUrl: () => '/api/v1/auth/oidc/start?next=%2Fligas',
   isAuthentikEnabled: () => true,
+  isModoAula: () => false,
 }))
 
 vi.mock('@/components/EDUmindFooter', () => ({
