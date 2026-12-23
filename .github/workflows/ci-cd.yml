@@ -149,7 +149,11 @@ jobs:
       - name: pip-audit (fail on unresolved vulns)
         run: |
           cd backend
-          timeout 300 pip-audit -r requirements.txt --progress-spinner off
+          # Excepción temporal: CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) de Pillow no
+          # tiene parche publicado y solo afecta a ImageMath, que el backend no usa.
+          # Retirar en cuanto salga una versión de Pillow que lo corrija.
+          timeout 300 pip-audit -r requirements.txt --progress-spinner off \
+            --ignore-vuln CVE-2026-137940
       - name: Bandit (high severity/high confidence)
         run: |
           cd backend
