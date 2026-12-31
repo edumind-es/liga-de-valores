@@ -24,8 +24,8 @@ interface Opciones {
 
 /**
  * Flujo de borrado de un equipo. Antes de borrar pregunta al servidor cuántos
- * partidos se irían con él: si no tiene ninguno, la confirmación de siempre;
- * si tiene, un diálogo que lo dice claro (BorrarEquipoDialog).
+ * partidos y cruces de fase final se irían con él: si no tiene ninguno, la
+ * confirmación de siempre; si tiene, un diálogo que lo dice claro (BorrarEquipoDialog).
  */
 export function useBorradoEquipo({ mensajeSinPartidos, onBorrado }: Opciones) {
     const [peticion, setPeticion] = useState<
@@ -60,7 +60,8 @@ export function useBorradoEquipo({ mensajeSinPartidos, onBorrado }: Opciones) {
                 toast.error('No se pudo comprobar los partidos del equipo. Inténtalo de nuevo.');
                 return;
             }
-            if (resumen.partidos === 0) {
+            // Sin partidos ni cruces de fase final que perder: la confirmación de siempre
+            if (resumen.partidos === 0 && resumen.cruces_fase_final === 0) {
                 if (window.confirm(mensajeSinPartidos(equipo))) {
                     await borrar(equipo.id);
                 }

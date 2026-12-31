@@ -27,11 +27,13 @@ export interface BorrarEquipoDialogProps {
 }
 
 const nPartidos = (n: number) => (n === 1 ? '1 partido' : `${n} partidos`);
+const nCruces = (n: number) => (n === 1 ? '1 cruce' : `${n} cruces`);
 
 /**
- * Confirmación de borrado de un equipo que tiene partidos: dice cuántos se
- * borran con él y obliga a pulsar un botón de peligro con el texto de la acción.
- * (Sin partidos se usa la confirmación sencilla de siempre, ver useBorradoEquipo.)
+ * Confirmación de borrado de un equipo que tiene partidos o cruces de fase
+ * final: dice cuántos se pierden con él y obliga a pulsar un botón de peligro
+ * con el texto de la acción. (Sin nada que perder se usa la confirmación
+ * sencilla de siempre, ver useBorradoEquipo.)
  */
 export function BorrarEquipoDialog({ peticion, borrando, onCancelar, onConfirmar }: BorrarEquipoDialogProps) {
     const cancelarRef = useRef<HTMLButtonElement>(null);
@@ -39,6 +41,11 @@ export function BorrarEquipoDialog({ peticion, borrando, onCancelar, onConfirmar
     const partidos = resumen?.partidos ?? 0;
     const jugados = resumen?.partidos_finalizados ?? 0;
     const otroRol = resumen?.partidos_con_otro_rol ?? 0;
+    const cruces = resumen?.cruces_fase_final ?? 0;
+    // Lo que nombra el botón: los partidos y, si los hay, los cruces
+    const sePierde = [partidos > 0 ? nPartidos(partidos) : '', cruces > 0 ? nCruces(cruces) : '']
+        .filter(Boolean)
+        .join(' y ');
 
     return (
         <Dialog
@@ -61,24 +68,46 @@ export function BorrarEquipoDialog({ peticion, borrando, onCancelar, onConfirmar
                         <span>Eliminar el equipo «{peticion?.nombre}»</span>
                     </DialogTitle>
                     <DialogDescription>
-                        Este equipo tiene {nPartidos(partidos)}
-                        {jugados > 0 ? ` (${jugados === 1 ? '1 ya jugado' : `${jugados} ya jugados`})` : ''}.
+                        {partidos > 0 ? (
+                            <>
+                                Este equipo tiene {nPartidos(partidos)}
+                                {jugados > 0 ? ` (${jugados === 1 ? '1 ya jugado' : `${jugados} ya jugados`})` : ''}.
+                            </>
+                        ) : (
+                            <>Este equipo no tiene partidos, pero está en la fase final.</>
+                        )}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="space-y-3 text-sm text-ink">
-                    <p
-                        data-testid="borrar-equipo-aviso"
-                        className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 font-medium"
-                    >
-                        Si eliminas el equipo, {partidos === 1 ? 'se borrará también ese partido' : `se borrarán también sus ${nPartidos(partidos)}`}{' '}
-                        y sus resultados se perderán: marcadores, evaluaciones y anotaciones.
-                    </p>
-                    <p className="text-sub">
-                        Los demás equipos dejarán de sumar los puntos de {partidos === 1 ? 'ese partido' : 'esos partidos'}.
-                        {otroRol > 0 &&
-                            ` Además, en ${nPartidos(otroRol)} de otros equipos su puesto de arbitraje o de grada quedará vacío.`}
-                    </p>
+                    {partidos > 0 && (
+                        <p
+                            data-testid="borrar-equipo-aviso"
+                            className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 font-medium"
+                        >
+                            Si eliminas el equipo, {partidos === 1 ? 'se borrará también ese partido' : `se borrarán también sus ${nPartidos(partidos)}`}{' '}
+                            y sus resultados se perderán: marcadores, evaluaciones y anotaciones.
+                        </p>
+                    )}
+                    {cruces > 0 && (
+                        <p
+                            data-testid="borrar-equipo-aviso-cruces"
+                            className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 font-medium"
+                        >
+                            {cruces === 1
+                                ? 'El equipo está en 1 cruce de la fase final: ese cruce desaparecerá'
+                                : `El equipo está en ${nCruces(cruces)} de la fase final: esos cruces desaparecerán`}{' '}
+                            y la fase final quedará incompleta.
+                        </p>
+                    )}
+                    {(partidos > 0 || otroRol > 0) && (
+                        <p className="text-sub">
+                            {partidos > 0 &&
+                                `Los demás equipos dejarán de sumar los puntos de ${partidos === 1 ? 'ese partido' : 'esos partidos'}. `}
+                            {otroRol > 0 &&
+                                `${partidos > 0 ? 'Además, en' : 'En'} ${nPartidos(otroRol)} de otros equipos su puesto de arbitraje o de grada quedará vacío.`}
+                        </p>
+                    )}
                     <p className="font-semibold">Esta acción no se puede deshacer.</p>
                 </div>
 
@@ -93,7 +122,7 @@ export function BorrarEquipoDialog({ peticion, borrando, onCancelar, onConfirmar
                         data-testid="borrar-equipo-confirmar"
                     >
                         {borrando && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
-                        Eliminar equipo y {nPartidos(partidos)}
+                        Eliminar equipo y {sePierde}
                     </Button>
                 </DialogFooter>
             </DialogContent>

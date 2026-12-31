@@ -68,3 +68,6 @@ class EquipoResumenBorrado(BaseModel):
     partidos_con_otro_rol: int = Field(
         ..., description="Partidos de otros equipos donde solo arbitra o hace de grada: se conservan"
     )
+    cruces_fase_final: int = Field(
+        ..., description="Cruces de fase final en los que está el equipo: desaparecen con él"
+    )

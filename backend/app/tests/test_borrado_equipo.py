@@ -163,6 +163,8 @@ async def test_borrar_equipo_con_partidos_borra_sus_partidos(client: AsyncClient
     assert resumen["partidos"] == 4
     assert resumen["partidos_finalizados"] == 2
     assert resumen["partidos_con_otro_rol"] == 1
+    # Rojo está en un cruce de la fase final (el otro cruce es de Verde y Amarillo)
+    assert resumen["cruces_fase_final"] == 1
 
     response = await client.delete(f"/api/v1/equipos/{ids['rojo']}", headers=headers)
     assert response.status_code == 204, response.text
@@ -256,6 +258,7 @@ async def test_borrar_equipo_sin_partidos_como_siempre(client: AsyncClient, sess
     assert response.status_code == 200, response.text
     assert response.json() == {
         "equipo_id": amarillo_id, "partidos": 0, "partidos_finalizados": 0, "partidos_con_otro_rol": 0,
+        "cruces_fase_final": 0,
     }
 
     response = await client.delete(f"/api/v1/equipos/{amarillo_id}", headers=headers)
@@ -289,3 +292,46 @@ async def test_resumen_y_borrado_de_equipo_ajeno_no_permitidos(client: AsyncClie
     session.expire_all()
     assert await _contar(session, Equipo, Equipo.liga_id == liga_id) == 4
     assert await _contar(session, Partido, Partido.liga_id == liga_id) == 1
+
+
+@pytest.mark.asyncio
+async def test_resumen_cuenta_los_cruces_de_fase_final_del_equipo(client: AsyncClient, session: AsyncSession):
+    """Equipo sin partidos pero con cruces: el resumen los cuenta y el borrado se los lleva."""
+    user = await create_random_user(session)
+    headers = await authentication_token_from_email(client, user.email, session)
+    liga, _sport, _jornada, (rojo, azul, verde, amarillo) = await _liga_inventada(session, user, "Liga Inventada")
+    fase = FaseFinal(liga_id=liga.id, nombre="Final inventada")
+    session.add(fase)
+    await session.commit()
+    session.add_all([
+        # Rojo como equipo A y como equipo B: dos cruces suyos
+        CruceFase(fase_id=fase.id, equipo_a_id=rojo.id, equipo_b_id=azul.id, orden=1),
+        CruceFase(fase_id=fase.id, equipo_a_id=verde.id, equipo_b_id=rojo.id, orden=2),
+        # Cruce ajeno que Rojo no juega (ser el ganador anotado no lo hace suyo)
+        CruceFase(fase_id=fase.id, equipo_a_id=verde.id, equipo_b_id=amarillo.id, ganador_id=rojo.id, orden=3),
+    ])
+    await session.commit()
+    ids = {"rojo": rojo.id, "azul": azul.id, "amarillo": amarillo.id, "fase": fase.id}
+
+    esperado = {"rojo": 2, "azul": 1, "amarillo": 1}
+    for nombre, cruces in esperado.items():
+        response = await client.get(f"/api/v1/equipos/{ids[nombre]}/resumen-borrado", headers=headers)
+        assert response.status_code == 200, response.text
+        assert response.json() == {
+            "equipo_id": ids[nombre], "partidos": 0, "partidos_finalizados": 0, "partidos_con_otro_rol": 0,
+            "cruces_fase_final": cruces,
+        }
+
+    response = await client.delete(f"/api/v1/equipos/{ids['rojo']}", headers=headers)
+    assert response.status_code == 204, response.text
+
+    session.expire_all()
+    if session.bind.dialect.name == "postgresql":
+        # El borrado de los cruces lo hace la base (ON DELETE CASCADE): se van
+        # justo los que contaba el resumen y queda el ajeno, sin ganador anotado
+        restantes = (await session.execute(select(CruceFase).where(CruceFase.fase_id == ids["fase"]))).scalars().all()
+        assert len(restantes) == 1
+        assert restantes[0].ganador_id is None
+    response = await client.get(f"/api/v1/equipos/{ids['azul']}/resumen-borrado", headers=headers)
+    if session.bind.dialect.name == "postgresql":
+        assert response.json()["cruces_fase_final"] == 0

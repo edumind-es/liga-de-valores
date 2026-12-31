@@ -45,6 +45,8 @@ export interface EquipoResumenBorrado {
     partidos_finalizados: number;
     /** Partidos de otros equipos donde solo arbitra o hace de grada: se conservan */
     partidos_con_otro_rol: number;
+    /** Cruces de fase final en los que está el equipo: desaparecen con él */
+    cruces_fase_final: number;
 }
 
 export const equiposApi = {

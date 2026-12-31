@@ -30,7 +30,7 @@ from pathlib import Path
 from app.database import get_db
 from app.models import Equipo, Liga, User
 from app.schemas import EquipoCreate, EquipoUpdate, EquipoResponse, EquipoResumenBorrado
-from app.models import Partido, Jornada, PendingAction
+from app.models import Partido, Jornada, PendingAction, CruceFase
 from app.api.deps import get_current_user
 from app.config import settings
 
@@ -236,6 +236,23 @@ def _otro_rol_en_partido(equipo_id: int):
     )
 
 
+def _cruce_del_equipo(equipo_id: int):
+    """
+    Condición: cruce de fase final en el que participa el equipo. Son los que
+    la base borra con él (cruces_fase.equipo_a_id / equipo_b_id llevan
+    ON DELETE CASCADE); ganador_id solo se queda a NULL y no cuenta.
+    """
+    return or_(CruceFase.equipo_a_id == equipo_id, CruceFase.equipo_b_id == equipo_id)
+
+
+async def _contar_cruces_del_equipo(db: AsyncSession, equipo_id: int) -> int:
+    """Cruces de fase final que desaparecen al borrar el equipo."""
+    result = await db.execute(
+        select(func.count()).select_from(CruceFase).where(_cruce_del_equipo(equipo_id))
+    )
+    return result.scalar_one()
+
+
 @router.get("/{equipo_id}/resumen-borrado", response_model=EquipoResumenBorrado)
 async def get_resumen_borrado_equipo(
     equipo_id: int,
@@ -245,9 +262,9 @@ async def get_resumen_borrado_equipo(
     """
     Qué se perdería al borrar el equipo, para decirlo en la confirmación.
 
-    No borra nada: cuenta los partidos que juega el equipo (se borrarían con él)
-    y los de otros equipos donde solo arbitra o hace de grada (se conservan, con
-    ese puesto vacío).
+    No borra nada: cuenta los partidos que juega el equipo (se borrarían con él),
+    los de otros equipos donde solo arbitra o hace de grada (se conservan, con
+    ese puesto vacío) y los cruces de fase final en los que está (desaparecen).
     """
     equipo = await db.get(Equipo, equipo_id)
     if not equipo:
@@ -275,6 +292,7 @@ async def get_resumen_borrado_equipo(
         partidos=await _contar(_juega_en_partido(equipo_id)),
         partidos_finalizados=await _contar(_juega_en_partido(equipo_id), Partido.finalizado == True),  # noqa: E712
         partidos_con_otro_rol=await _contar(_otro_rol_en_partido(equipo_id)),
+        cruces_fase_final=await _contar_cruces_del_equipo(db, equipo_id),
     )
 
 
@@ -291,7 +309,8 @@ async def delete_equipo(
     Con el equipo se borran, en la misma transacción, los partidos que juega
     (como local y como visitante) y todo lo que cuelga de ellos. En los partidos
     de otros equipos donde solo arbitraba o hacía de grada, ese puesto queda vacío.
-    El número de partidos afectados se consulta antes en /resumen-borrado.
+    Sus cruces de fase final los borra la propia base (ON DELETE CASCADE).
+    El número de partidos y cruces afectados se consulta antes en /resumen-borrado.
     """
     equipo = await db.get(Equipo, equipo_id)
     
@@ -362,6 +381,9 @@ async def delete_equipo(
     if pendientes:
         await db.execute(delete(PendingAction).where(PendingAction.id.in_([p.id for p in pendientes])))
 
+    # Cruces de fase final que la base borrará con el equipo (misma cuenta que el resumen)
+    cruces_borrados = await _contar_cruces_del_equipo(db, equipo_id)
+
     await log_audit_event(
         db,
         user_id=current_user.id,
@@ -374,6 +396,7 @@ async def delete_equipo(
             "liga_id": liga_id,
             "partidos_borrados": len(partido_ids),
             "partidos_finalizados_borrados": sum(1 for fila in filas if fila[1]),
+            "cruces_fase_final_borrados": cruces_borrados,
         },
     )
 
