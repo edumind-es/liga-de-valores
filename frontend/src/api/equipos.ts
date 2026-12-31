@@ -36,6 +36,17 @@ export interface EquipoBadge {
     [key: string]: unknown;
 }
 
+/** Lo que se perdería al borrar un equipo (para la confirmación) */
+export interface EquipoResumenBorrado {
+    equipo_id: number;
+    /** Partidos que juega el equipo: se borran con él */
+    partidos: number;
+    /** De esos, los ya jugados */
+    partidos_finalizados: number;
+    /** Partidos de otros equipos donde solo arbitra o hace de grada: se conservan */
+    partidos_con_otro_rol: number;
+}
+
 export const equiposApi = {
     getAllByLiga: async (ligaId: number): Promise<Equipo[]> => {
         const response = await apiClient.client.get(`/equipos/?liga_id=${ligaId}`);
@@ -59,6 +70,11 @@ export const equiposApi = {
 
     update: async (id: number, data: EquipoUpdate): Promise<Equipo> => {
         const response = await apiClient.client.put(`/equipos/${id}`, data);
+        return response.data;
+    },
+
+    getResumenBorrado: async (id: number): Promise<EquipoResumenBorrado> => {
+        const response = await apiClient.client.get(`/equipos/${id}/resumen-borrado`);
         return response.data;
     },
 

@@ -58,3 +58,13 @@ class EquipoResponse(EquipoBase):
 # Response with logo URL
 class EquipoWithLogo(EquipoResponse):
     logo_url: str | None = None
+
+
+# Lo que se perdería al borrar el equipo (para la confirmación del borrado)
+class EquipoResumenBorrado(BaseModel):
+    equipo_id: int
+    partidos: int = Field(..., description="Partidos que juega el equipo: se borran con él")
+    partidos_finalizados: int = Field(..., description="De esos, los ya jugados (se pierde el resultado)")
+    partidos_con_otro_rol: int = Field(
+        ..., description="Partidos de otros equipos donde solo arbitra o hace de grada: se conservan"
+    )

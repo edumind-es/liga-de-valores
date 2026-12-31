@@ -23,6 +23,8 @@ import { toast } from 'sonner';
 import { equiposApi } from '@/api/equipos';
 import { ligasApi } from '@/api/ligas';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { BorrarEquipoDialog } from '@/components/equipos/BorrarEquipoDialog';
+import { useBorradoEquipo } from '@/components/equipos/useBorradoEquipo';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -31,6 +33,8 @@ import { ListToolbar } from '@/components/workspace/ListToolbar';
 import { MetricCard } from '@/components/workspace/MetricCard';
 import { type Equipo, type Liga } from '@/types/liga';
 import { getTeamLogoUrl } from '@/utils/url';
+
+const mensajeBorradoSinPartidos = () => '¿Estás seguro de eliminar este equipo?';
 
 export default function ListaEquipos() {
     const { ligaId } = useParams<{ ligaId: string }>();
@@ -61,18 +65,11 @@ export default function ListaEquipos() {
         }
     };
 
-    const handleDelete = async (id: number) => {
-        if (!window.confirm('¿Estás seguro de eliminar este equipo?')) {
-            return;
-        }
-        try {
-            await equiposApi.delete(id);
-            setEquipos(equipos.filter((equipo) => equipo.id !== id));
-            toast.success('Equipo eliminado correctamente');
-        } catch {
-            toast.error('Error al eliminar el equipo');
-        }
-    };
+    // Si el equipo tiene partidos, el diálogo dice cuántos se borran con él
+    const { pedirBorrado, dialogProps: borradoDialogProps } = useBorradoEquipo({
+        mensajeSinPartidos: mensajeBorradoSinPartidos,
+        onBorrado: (id) => setEquipos((actuales) => actuales.filter((equipo) => equipo.id !== id)),
+    });
 
     if (isLoading) {
         return (
@@ -288,7 +285,7 @@ export default function ListaEquipos() {
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                onClick={() => handleDelete(equipo.id)}
+                                                onClick={() => void pedirBorrado(equipo)}
                                                 className="h-9 w-9 text-sub hover:bg-red-500/10 hover:text-red-400"
                                                 title="Eliminar"
                                             >
@@ -302,6 +299,8 @@ export default function ListaEquipos() {
                     )}
                 </div>
             )}
+
+            <BorrarEquipoDialog {...borradoDialogProps} />
         </div>
     );
 }
