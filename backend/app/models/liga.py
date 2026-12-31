@@ -72,6 +72,10 @@ class Liga(Base):
     match_role_schemas = relationship("LeagueMatchRoleSchema", back_populates="liga", cascade="all, delete-orphan")
     fases_finales = relationship("FaseFinal", back_populates="liga", cascade="all, delete-orphan")
     teacher_memberships = relationship("LeagueTeacherMembership", back_populates="liga", cascade="all, delete-orphan")
+    # Lo que envía el alumnado para revisar (marcadores, logos...) se borra con la liga.
+    # La clave foránea pending_actions.liga_id no lleva ON DELETE CASCADE, así que
+    # sin esta cascada del ORM el borrado de la liga fallaba con un error 500.
+    pending_actions = relationship("PendingAction", back_populates="liga", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Liga(id={self.id}, nombre='{self.nombre}', temporada='{self.temporada}')>"
