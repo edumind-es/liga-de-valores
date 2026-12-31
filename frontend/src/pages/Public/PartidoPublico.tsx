@@ -519,12 +519,14 @@ export default function PartidoPublico() {
         <main className="min-h-screen bg-[var(--editorial-bg)] p-4">
             <div className="mx-auto max-w-5xl space-y-5">
 
-                {/* Cabecera */}
+                {/* Cabecera: va directamente sobre el fondo de la app (oscuro por defecto),
+                    no sobre papel claro; por eso usa la tinta del tema (--ink / --lme-muted) y no
+                    la tinta editorial, que es oscura y no se leía. */}
                 <div className="text-center space-y-1 pt-4">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--editorial-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--lme-muted)]">
                         {partido.liga_nombre}
                     </p>
-                    <h1 className="text-2xl font-bold text-[var(--editorial-ink)]">Marcador del partido</h1>
+                    <h1 className="text-2xl font-bold text-[var(--ink)]">Marcador del partido</h1>
                     <Badge variant="outline" className="border-[#a9bfdc] bg-[#edf4ff] text-[#2f6076]">
                         {partido.tipo_deporte.nombre}
                     </Badge>
