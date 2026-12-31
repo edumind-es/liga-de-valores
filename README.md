@@ -1,25 +1,92 @@
 # Liga de Valores
 
-Gestión de ligas deportivas escolares donde **no solo puntúa el marcador**. Cada partido reparte puntos por juego limpio, por el arbitraje del alumnado y por el comportamiento de la grada, y la clasificación se lee por Los Cinco Mundos. Backend en FastAPI, frontend en React (PWA con modo offline), con vistas públicas para proyectar en el aula o el pabellón.
+[![Liga de Valores. Ganan todos los partidos. No van primeros.](docs/capturas/portada.jpg)](https://liga.edumind.es)
 
-> El objetivo pedagógico es que ganar el partido no baste para ganar la liga.
+Una liga escolar en la que no basta con ganar: también puntúan el juego limpio, el arbitraje y la grada.
+Es gratis y se abre en el navegador.
 
-Sitio: https://liga.edumind.es · Versión 3.0.1 · [CHANGELOG](CHANGELOG.md) · [Decisiones](DECISIONES.md) · [Privacidad](PRIVACY.md) · [Créditos](CREDITS.md)
+**[Abrir Liga](https://liga.edumind.es)** · [Tus datos](#dónde-están-los-datos) · [Escribir a Luis](mailto:contacto@edumind.es)
 
-## Qué hace
+## Del marcador a la clasificación
 
-- El docente crea ligas, equipos, jornadas y partidos; define criterios de valores propios o desde plantillas y los asocia a un mundo.
-- El alumnado entra por **PIN de 6 dígitos sin cuenta** para proponer marcadores, evaluar arbitraje y grada y dejar anotaciones anónimas que el docente modera.
-- Marcador **Express** sin cuenta (temporal, vive en la pestaña) con acta en PDF.
-- Generador de **fichas de juego** con pictogramas ARASAAC que llegan al docente por correo y pueden publicarse anónimas en la wiki pública.
-- Catálogo de más de 40 deportes (convencionales y alternativos) ampliable por propuesta.
-- Funciona sin WiFi en el gimnasio: copia local en IndexedDB y sincronización al volver.
+![El alumnado entra con un PIN, apunta el marcador, marca el juego limpio y lo envía; después se ve la clasificación](docs/capturas/pin-marcador-clasificacion.gif)
 
-## Qué guarda y con qué se comunica
+El alumnado entra con un PIN, apunta el resultado y valora el partido. Tú lo revisas antes de que cuente.
+En la imagen va acelerado.
+
+## Así es por dentro
+
+| | |
+|---|---|
+| [![Clasificación con seis equipos; el que gana todo va segundo](docs/capturas/clasificacion.png)](docs/capturas/clasificacion.png)<br>**Clasificación**<br>Los Halcones ganan los cuatro partidos y van segundos. | [![Partido con marcador y casillas de juego limpio](docs/capturas/alumnado.png)](docs/capturas/alumnado.png)<br>**Lo que ve el alumnado**<br>Marcador y valoración, sin cuenta. |
+| [![Notas de juego limpio y de arbitraje de un partido](docs/capturas/evaluacion.png)](docs/capturas/evaluacion.png)<br>**Lo que valoras tú**<br>Juego limpio, arbitraje y grada, partido a partido. | [![Jornada con tres partidos pendientes](docs/capturas/jornadas.png)](docs/capturas/jornadas.png)<br>**Calendario**<br>La app reparte los partidos y quién arbitra. |
+| [![Perfil de un equipo con sus puntos deportivos y educativos](docs/capturas/equipo.png)](docs/capturas/equipo.png)<br>**Cada equipo**<br>De dónde salen sus puntos. | [![Marcador de voleibol con sets](docs/capturas/express.png)](docs/capturas/express.png)<br>**Marcador Express**<br>Un partido suelto, sin crear cuenta. |
+
+Los nombres y los datos de las capturas son inventados.
+
+## Qué más hace
+
+- **Fútbol, voleibol, colpbol, ultimate, goalball, boccia…** El marcador cambia según el deporte.
+- **Puedes poner tus propios criterios** en lugar de los que trae.
+- **Si se corta el wifi a mitad de partido**, sigues apuntando y se envía al volver. Abre antes el partido y no recargues: sin conexión, la app no se abre de nuevo.
+- **Fase final** con los equipos mejor clasificados.
+- **Fichas de juegos** que inventa el alumnado, con pictogramas. Te llegan por correo.
+
+## Antes de usarlo en clase
+
+Cuánto vale cada cosa cambia la liga. De salida, un partido da 3 puntos por ganar, 2 por empatar y 1 por perder. El juego limpio suma 1, arbitrar bien suma 2 y animar bien suma 1. Cuéntaselo a los equipos el primer día.
+
+Elige bien si usas los criterios de la app o los tuyos: después de crear la liga no se puede cambiar. Cada cuenta nueva puede tener tres ligas.
+
+Pon nombres de equipo que no identifiquen a nadie. Si en el gimnasio no hay wifi, deja abierto el partido antes de bajar.
+
+## Dónde están los datos
+
+- **Con cuenta de docente**, la liga se guarda en el servidor de quien la ofrece. En liga.edumind.es, ese servidor es el del autor. Guarda tu usuario, tu correo si lo pones, los equipos, los partidos y las valoraciones. No hay cuentas ni lista de alumnado.
+- **Con el Marcador Express**, el partido queda en tu navegador. Se pierde al cerrar la pestaña.
+
+El riesgo está en dos sitios:
+
+- **Las fichas de juegos y los compromisos de equipo piden el nombre del alumno.** No se guarda en la app, pero viaja en un correo hasta tu buzón. Si no quieres que circule, que firmen con el nombre del equipo.
+- **Las notas que escribe el alumnado sobre un partido llegan al servidor** tal como las escriba. Quedan guardadas hasta que tú las borres.
+
+No hay estadísticas de uso ni anuncios. El detalle está en [Privacidad](PRIVACY.md).
+
+## ¿Qué necesitas?
+
+| Tu caso | Ve aquí |
+|---|---|
+| Quiero probarlo ahora | [Abre Liga](https://liga.edumind.es) y elige «Marcador Express» |
+| Quiero montar mi liga | Regístrate, crea la liga y añade los equipos |
+| Quiero verlo aplicado | [Ejemplo didáctico](https://liga.edumind.es/ejemplo-didactico) |
+| Quiero los datos en mi centro | [Cómo instalarlo](docs/instalacion-aula.md), para quien lleva la informática |
+| Tengo que explicarlo en el centro | [Privacidad](PRIVACY.md) |
+| Algo falla o no se entiende | [Cuéntalo aquí](https://github.com/edumind-es/liga-de-valores/issues), sin datos de alumnado |
+
+## ¿Puedo usarlo y cambiarlo?
+
+Sí. Puedes usarlo, copiarlo, cambiarlo y compartirlo. Si publicas una versión tuya, comparte también su código con la misma libertad. La licencia es doble, AGPL-3.0 o posterior o EUPL-1.2, [a tu elección](LICENSE).
+
+Los pictogramas son de ARASAAC y no permiten uso comercial. El resto del material ajeno está en [Créditos](CREDITS.md).
+
+EDUmind® es marca registrada. Puedes usar la app y compartirla gratis con su nombre y su logo, sin pedir permiso. Si publicas una versión modificada, ponle otro nombre y otro logo. Para usar la marca con fines comerciales, [pide permiso](TRADEMARKS.md).
+
+Liga de Valores es un proyecto personal, no un producto oficial de ninguna administración.
+
+**EDUmind® · Luis Vilela Acuña**
+
+<details>
+<summary><b>Para quien programa</b></summary>
+
+Versión del código: 3.0.2 · [Cambios](CHANGELOG.md) · [Decisiones](DECISIONES.md) · [Privacidad](PRIVACY.md) · [Créditos](CREDITS.md) · [Colaborar](CONTRIBUTING.md)
+
+Backend FastAPI (Python) con PostgreSQL y Redis, y frontend React (Vite). Este repositorio no contiene secretos, bases de datos ni configuración de ningún servidor.
+
+### Qué guarda y con qué se comunica
 
 En corto: el alumnado no tiene cuenta ni tabla; sin analítica; al abrir la app no se conecta con ningún tercero. El servidor guarda ligas, equipos, partidos, evaluaciones y fichas (sin nombre de alumno); el navegador guarda una copia offline y las preferencias de accesibilidad. Servicios opcionales del servidor: correo SMTP (fichas al docente), webhook de Discord (propuestas de deporte) y Nextcloud (copia de PDFs). Detalle completo, plazos y variables en [PRIVACY.md](PRIVACY.md).
 
-## Instalar en un centro educativo (modo aula)
+### Instalar en un centro educativo (modo aula)
 
 Para usar la liga en un centro sin depender de ningún servidor externo: un
 solo comando levanta base de datos, backend, worker de correo y frontend en
@@ -37,7 +104,7 @@ El instalador genera credenciales locales, aplica las migraciones y ofrece
 crear el usuario administrador. Guía completa (Windows, copias de seguridad,
 actualizaciones, qué funciona sin internet): [docs/instalacion-aula.md](docs/instalacion-aula.md).
 
-## Arrancar en local
+### Arrancar en local
 
 Frontend:
 
@@ -60,17 +127,17 @@ uvicorn app.main:app --reload
 
 Copia `.env.example` a `.env` en `backend/` y `frontend/` y rellénalos. Los valores del ejemplo son marcadores: genera secretos nuevos para cualquier despliegue real. También hay `docker-compose.yml` (backend, worker de correo, PostgreSQL, Redis y frontend).
 
-## Pruebas
+### Pruebas
 
 ```bash
-cd backend && pytest            # 127 pruebas (pytest-asyncio, SQLite en memoria)
-cd frontend && npm run test:run # 7 pruebas Vitest + Testing Library
+cd backend && pytest            # 158 pruebas (pytest-asyncio, SQLite en memoria)
+cd frontend && npm run test:run # 10 pruebas Vitest + Testing Library
 cd frontend && npm run lint
 ```
 
 La integración continua (`.github/workflows/ci-cd.yml`) compila el frontend, comprueba el backend, valida que las migraciones de Alembic sean seguras y con una sola cabeza, y pasa `pip-audit`, `bandit` y Trivy sobre la imagen.
 
-## Cómo modificarlo
+### Cómo modificarlo
 
 **Mapa de carpetas**
 
@@ -99,17 +166,17 @@ La integración continua (`.github/workflows/ci-cd.yml`) compila el frontend, co
 
 **Estilo**: colores solo a través de tokens CSS de `frontend/src/index.css`; tipografías en local; nada de CDN al abrir la app.
 
-## Hecho con IA
+### Hecho con IA
 
 Este recurso se ha desarrollado con vibe coding con asistencia de IA (Claude Code y ChatGPT), según la [política de IA de EDUmind](https://edumind.es/es/legal/ia). Lo que ha comprobado el autor:
 
-- Las 127 pruebas automáticas del backend y las 7 del frontend pasan en cada cambio (integración continua en GitHub Actions, con auditoría de dependencias y de la imagen Docker).
+- Las 158 pruebas automáticas del backend y las 10 del frontend pasan en cada cambio (integración continua en GitHub Actions, con auditoría de dependencias y de la imagen Docker).
 - Las licencias del material ajeno, revisadas una a una en [CREDITS.md](CREDITS.md); los sonidos del marcador quedan pendientes de confirmar.
 - Los textos que ve el alumnado (acceso por PIN, marcador Express, generador de fichas) y las reglas del catálogo de deportes.
 - La ejecución en navegador de escritorio y móvil (375 px), con menú de accesibilidad y comprobación automática con axe.
 - La unidad didáctica de ejemplo (`/ejemplo-didactico`) se organizó con IA y fue supervisada por el autor; avisa de que conviene contrastar las referencias curriculares con el decreto vigente.
 
-## Colaborar
+### Colaborar
 
 Se puede colaborar **sin programar**: contar cómo te ha ido en clase, reportar un fallo, revisar los textos o traducir. Todo el proyecto está en español. Empieza por [CONTRIBUTING.md](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md).
 
@@ -117,10 +184,4 @@ Se puede colaborar **sin programar**: contar cómo te ha ido en clase, reportar 
 
 Este repositorio es una *release saneada* para revisión y auditoría: no incluye secretos, configuración de despliegue ni datos de aula. Ver [OPEN_SOURCE_RELEASE.md](OPEN_SOURCE_RELEASE.md).
 
-## Licencia y créditos
-
-Licencia doble **AGPL-3.0-or-later** *o* **EUPL-1.2**, a elección de quien la reutilice. Ver [LICENSE](LICENSE), [COPYRIGHT](COPYRIGHT), [AUTHORS](AUTHORS) y [NOTICE](NOTICE). El material de terceros (tipografías OFL, pictogramas ARASAAC CC BY-NC-SA, librerías) está inventariado en [CREDITS.md](CREDITS.md).
-
-EDUmind® es marca registrada en España (OEPM). Puedes usar la app y compartirla gratis con su nombre y su logo, sin pedir permiso. Si publicas una versión modificada, ponle otro nombre y otro logo. Para usar la marca con fines comerciales, pide permiso: ver [TRADEMARKS.md](TRADEMARKS.md).
-
-Por **Luis Vilela Acuña** — maestro de Educación Física · EDUmind®.
+</details>
