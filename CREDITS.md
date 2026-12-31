@@ -4,7 +4,7 @@ Inventario del material de terceros que usa Liga de Valores, con su autoría y l
 Lo que no figura aquí (código, logotipos de Liga de Valores y de EDUmind, textos, catálogo de
 deportes, sistema visual Lámina y el paquete `@edumind/footer`) es obra de Luis Vilela Acuña · EDUmind®
 y se distribuye con la licencia doble AGPL-3.0-or-later / EUPL-1.2 (ver [LICENSE](LICENSE)); los
-logotipos y la marca no se ceden con el código (ver [TRADEMARKS.md](TRADEMARKS.md)).
+logotipos y la marca se pueden compartir gratis con la app sin modificar (ver [TRADEMARKS.md](TRADEMARKS.md)).
 
 ## Pictogramas
 
