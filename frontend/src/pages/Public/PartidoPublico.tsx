@@ -596,7 +596,8 @@ export default function PartidoPublico() {
                                         Esta anotación es completamente <strong>anónima</strong>: no se almacena ningún dato personal
                                         (sin nombre, sin identificador de sesión, sin dirección IP).
                                         Solo se guarda el contenido que escribas aquí.
-                                        El/la docente la revisará antes de hacerla visible. Si no la aprueba, se eliminará automáticamente.
+                                        El/la docente la revisará antes de hacerla visible. Si no la aprueba, no se mostrará;
+                                        queda guardada hasta que el/la docente la borre.
                                     </p>
                                 </div>
                             </div>
