@@ -29,7 +29,7 @@ export function NotasPartido({ notas, isLoadingNotas, isModeratingNota, onModera
                         <p className="text-sm font-semibold text-ink">Privacidad y LOPD/RGPD</p>
                         <p className="text-xs text-sub leading-relaxed">
                             Las anotaciones son anónimas: no se almacenan datos personales del alumno (sin nombre, sin IP, sin identificador de sesión).
-                            Ninguna anotación es visible sin tu aprobación previa. Las rechazadas se eliminan automáticamente a los 30 días.
+                            Ninguna anotación es visible sin tu aprobación previa. Las pendientes y las rechazadas no se borran solas: quedan guardadas hasta que las elimines aquí o borres el partido.
                         </p>
                     </div>
                 </div>

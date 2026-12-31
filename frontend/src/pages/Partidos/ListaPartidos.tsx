@@ -37,6 +37,7 @@ import type { PartidoDetailed } from '@/types/liga';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { getOfflineLeagueMeta, type OfflineLeagueMeta } from '@/lib/offline/offlineDB';
 import { prepareLeagueOffline } from '@/lib/offline/prepareLeagueOffline';
+import { isAppShellReadyOffline } from '@/lib/offline/appShell';
 import { useAuthStore } from '@/store/authStore';
 import { formatFechaPartido } from '@/utils/fechas';
 
@@ -63,6 +64,8 @@ export default function ListaPartidos() {
     const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
     const [pinLoading, setPinLoading] = useState<Record<number, boolean>>({});
     const [offlineMeta, setOfflineMeta] = useState<OfflineLeagueMeta | null>(null);
+    // null = sin comprobar; false = hay datos guardados pero la app no abriría sin red
+    const [appShellReady, setAppShellReady] = useState<boolean | null>(null);
     const [isPreparingOffline, setIsPreparingOffline] = useState(false);
     const [isExportOpen, setIsExportOpen] = useState(false);
 
@@ -72,6 +75,9 @@ export default function ListaPartidos() {
             try {
                 const meta = await getOfflineLeagueMeta(leagueId);
                 setOfflineMeta(meta ?? null);
+                if (meta) {
+                    setAppShellReady(await isAppShellReadyOffline());
+                }
             } catch (err) {
                 console.warn('No se pudo leer el estado offline:', err);
             }
@@ -182,7 +188,15 @@ export default function ListaPartidos() {
             });
             const meta = await getOfflineLeagueMeta(leagueId);
             setOfflineMeta(meta ?? null);
-            toast.success(`Modo offline preparado (${result.counts.partidos} partidos)`);
+            setAppShellReady(result.appShellReady);
+            if (!result.appShellReady) {
+                // No decir «preparado» si al recargar sin red la app no se abriría
+                toast.warning('Datos guardados, pero la aplicación todavía no puede abrirse sin conexión en este dispositivo. Recarga la página con conexión y vuelve a prepararla.', { duration: 12000 });
+            } else if (result.errors > 0) {
+                toast.warning(`Modo offline preparado con avisos: ${result.errors} elementos no se pudieron descargar.`);
+            } else {
+                toast.success(`Modo offline preparado (${result.counts.partidos} partidos)`);
+            }
         } catch (err) {
             console.error('Error preparando offline:', err);
             toast.error('No se pudo preparar el modo offline.');
@@ -287,9 +301,14 @@ export default function ListaPartidos() {
                         </p>
                         <p className="text-xs text-sub">
                             Estado: {offlineMeta
-                                ? `Listo (${offlineMeta.counts.partidos} partidos) · ${new Date(offlineMeta.updatedAt).toLocaleString()}`
+                                ? `${appShellReady === false ? 'Datos guardados' : 'Listo'} (${offlineMeta.counts.partidos} partidos) · ${new Date(offlineMeta.updatedAt).toLocaleString()}`
                                 : 'No preparado'}
                         </p>
+                        {offlineMeta && appShellReady === false && (
+                            <p className="text-xs text-amber-300" role="status">
+                                Datos guardados, pero la aplicación todavía no puede abrirse sin conexión en este dispositivo. Recarga la página con conexión y vuelve a prepararla.
+                            </p>
+                        )}
                         {!canPrepareOffline && (
                             <p className="text-xs text-amber-300">
                                 Necesitas conexión para preparar el modo offline.

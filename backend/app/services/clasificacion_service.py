@@ -233,9 +233,26 @@ class ClasificacionService:
         Actualiza las estadísticas denormalizadas de un equipo.
         Se llama después de finalizar un partido.
         """
-        equipo = await db.get(Equipo, equipo_id)
+        equipo = await ClasificacionService.recalcular_stats_equipo(equipo_id, db)
         if not equipo:
             return
+
+        await db.commit()
+
+        # La clasificación cacheada de la liga queda obsoleta
+        await ClasificacionService.invalidar_cache(equipo.liga_id)
+
+    @staticmethod
+    async def recalcular_stats_equipo(equipo_id: int, db: AsyncSession):
+        """
+        Recalcula las estadísticas denormalizadas de un equipo SIN confirmar la
+        transacción ni tocar la caché: quien llama decide cuándo hacer commit
+        (p. ej. el borrado de un equipo, que lo hace todo en una sola transacción).
+        Devuelve el equipo, o None si no existe.
+        """
+        equipo = await db.get(Equipo, equipo_id)
+        if not equipo:
+            return None
         
         # Obtener TODOS los partidos finalizados donde el equipo participó en CUALQUIER rol
         result = await db.execute(
@@ -306,10 +323,7 @@ class ClasificacionService:
             equipo.puntos_grada
         )
 
-        await db.commit()
-
-        # La clasificación cacheada de la liga queda obsoleta
-        await ClasificacionService.invalidar_cache(equipo.liga_id)
+        return equipo
 
     @staticmethod
     async def _run_update(equipo_id: int) -> None:

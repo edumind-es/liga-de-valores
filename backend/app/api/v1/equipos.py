@@ -19,9 +19,9 @@
 """
 API endpoints for Equipos (Teams).
 """
-from fastapi import APIRouter, Depends, HTTPException, status, File, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, status, File, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select
+from sqlalchemy import and_, delete, func, or_, select
 from typing import List, Optional
 import secrets
 import os
@@ -29,8 +29,8 @@ from pathlib import Path
 
 from app.database import get_db
 from app.models import Equipo, Liga, User
-from app.schemas import EquipoCreate, EquipoUpdate, EquipoResponse
-from app.models import Partido, Jornada
+from app.schemas import EquipoCreate, EquipoUpdate, EquipoResponse, EquipoResumenBorrado
+from app.models import Partido, Jornada, PendingAction, CruceFase
 from app.api.deps import get_current_user
 from app.config import settings
 
@@ -219,14 +219,98 @@ async def update_equipo(
     
     return equipo
 
+def _juega_en_partido(equipo_id: int):
+    """Condición: el equipo juega el partido (como local o como visitante)."""
+    return or_(Partido.equipo_local_id == equipo_id, Partido.equipo_visitante_id == equipo_id)
+
+
+def _otro_rol_en_partido(equipo_id: int):
+    """Condición: el equipo no juega el partido, pero arbitra o hace de grada."""
+    return and_(
+        ~_juega_en_partido(equipo_id),
+        or_(
+            Partido.arbitro_id == equipo_id,
+            Partido.tutor_grada_local_id == equipo_id,
+            Partido.tutor_grada_visitante_id == equipo_id,
+        ),
+    )
+
+
+def _cruce_del_equipo(equipo_id: int):
+    """
+    Condición: cruce de fase final en el que participa el equipo. Son los que
+    la base borra con él (cruces_fase.equipo_a_id / equipo_b_id llevan
+    ON DELETE CASCADE); ganador_id solo se queda a NULL y no cuenta.
+    """
+    return or_(CruceFase.equipo_a_id == equipo_id, CruceFase.equipo_b_id == equipo_id)
+
+
+async def _contar_cruces_del_equipo(db: AsyncSession, equipo_id: int) -> int:
+    """Cruces de fase final que desaparecen al borrar el equipo."""
+    result = await db.execute(
+        select(func.count()).select_from(CruceFase).where(_cruce_del_equipo(equipo_id))
+    )
+    return result.scalar_one()
+
+
+@router.get("/{equipo_id}/resumen-borrado", response_model=EquipoResumenBorrado)
+async def get_resumen_borrado_equipo(
+    equipo_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Qué se perdería al borrar el equipo, para decirlo en la confirmación.
+
+    No borra nada: cuenta los partidos que juega el equipo (se borrarían con él),
+    los de otros equipos donde solo arbitra o hace de grada (se conservan, con
+    ese puesto vacío) y los cruces de fase final en los que está (desaparecen).
+    """
+    equipo = await db.get(Equipo, equipo_id)
+    if not equipo:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipo no encontrado"
+        )
+
+    liga = await db.get(Liga, equipo.liga_id)
+    if not liga:
+        raise HTTPException(status_code=404, detail="Liga no encontrada")
+
+    if not current_user.is_superuser and liga.usuario_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tienes permisos"
+        )
+
+    async def _contar(*condiciones) -> int:
+        result = await db.execute(select(func.count()).select_from(Partido).where(*condiciones))
+        return result.scalar_one()
+
+    return EquipoResumenBorrado(
+        equipo_id=equipo.id,
+        partidos=await _contar(_juega_en_partido(equipo_id)),
+        partidos_finalizados=await _contar(_juega_en_partido(equipo_id), Partido.finalizado == True),  # noqa: E712
+        partidos_con_otro_rol=await _contar(_otro_rol_en_partido(equipo_id)),
+        cruces_fase_final=await _contar_cruces_del_equipo(db, equipo_id),
+    )
+
+
 @router.delete("/{equipo_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_equipo(
+    request: Request,
     equipo_id: int,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """
     Eliminar un equipo.
+
+    Con el equipo se borran, en la misma transacción, los partidos que juega
+    (como local y como visitante) y todo lo que cuelga de ellos. En los partidos
+    de otros equipos donde solo arbitraba o hacía de grada, ese puesto queda vacío.
+    Sus cruces de fase final los borra la propia base (ON DELETE CASCADE).
+    El número de partidos y cruces afectados se consulta antes en /resumen-borrado.
     """
     equipo = await db.get(Equipo, equipo_id)
     
@@ -247,15 +331,94 @@ async def delete_equipo(
             detail="No tienes permisos"
         )
     
-    # Eliminar logo si existe — verificar que la ruta resultante está dentro de UPLOAD_DIR
-    if equipo.logo_filename:
+    from app.services.audit_service import log_audit_event
+    from app.services.clasificacion_service import ClasificacionService
+    from app.services.image_service import ImageService
+
+    liga_id = equipo.liga_id
+    logo_filename = equipo.logo_filename
+
+    # Partidos que juega el equipo: se borran con él (cascada del ORM en Equipo)
+    result = await db.execute(
+        select(
+            Partido.id,
+            Partido.finalizado,
+            Partido.equipo_local_id,
+            Partido.equipo_visitante_id,
+            Partido.arbitro_id,
+            Partido.tutor_grada_local_id,
+            Partido.tutor_grada_visitante_id,
+        ).where(_juega_en_partido(equipo_id))
+    )
+    filas = result.all()
+    partido_ids = [fila[0] for fila in filas]
+    # Equipos que tenían algún papel en esos partidos: sus totales guardados cambian
+    afectados = {eid for fila in filas for eid in fila[2:] if eid is not None and eid != equipo_id}
+
+    # Lo que el alumnado envió para revisar sobre el equipo (logo) o sobre sus
+    # partidos (marcador): pending_actions no tiene clave foránea al destino,
+    # así que hay que borrarlo a mano para no dejar filas huérfanas
+    destino_borrado = and_(PendingAction.action_type == "logo", PendingAction.target_id == equipo_id)
+    if partido_ids:
+        destino_borrado = or_(
+            destino_borrado,
+            and_(
+                PendingAction.action_type == "marcador_partido",
+                PendingAction.target_id.in_(partido_ids),
+            ),
+        )
+    result = await db.execute(
+        select(PendingAction).where(PendingAction.liga_id == liga_id, destino_borrado)
+    )
+    pendientes = result.scalars().all()
+    # Ficheros de logos propuestos y aún sin revisar (los aprobados son el logo del equipo)
+    logos_propuestos = [
+        str(p.data_json["logo_url"])
+        for p in pendientes
+        if p.action_type == "logo" and p.status == "pending"
+        and isinstance(p.data_json, dict) and p.data_json.get("logo_url")
+    ]
+    if pendientes:
+        await db.execute(delete(PendingAction).where(PendingAction.id.in_([p.id for p in pendientes])))
+
+    # Cruces de fase final que la base borrará con el equipo (misma cuenta que el resumen)
+    cruces_borrados = await _contar_cruces_del_equipo(db, equipo_id)
+
+    await log_audit_event(
+        db,
+        user_id=current_user.id,
+        action="delete_equipo",
+        resource="equipo",
+        resource_id=equipo_id,
+        resource_name=equipo.nombre,
+        ip_address=request.client.host if request.client else None,
+        details={
+            "liga_id": liga_id,
+            "partidos_borrados": len(partido_ids),
+            "partidos_finalizados_borrados": sum(1 for fila in filas if fila[1]),
+            "cruces_fase_final_borrados": cruces_borrados,
+        },
+    )
+
+    await db.delete(equipo)
+    await db.flush()
+
+    # Los totales guardados de los demás equipos dejan de contar los partidos borrados
+    for afectado_id in sorted(afectados):
+        await ClasificacionService.recalcular_stats_equipo(afectado_id, db)
+
+    await db.commit()
+    await ClasificacionService.invalidar_cache(liga_id)
+
+    # Los ficheros se borran cuando el borrado ya está guardado en la BD
+    # (ruta del logo verificada dentro de UPLOAD_DIR)
+    if logo_filename:
         upload_root = Path(settings.UPLOAD_DIR).resolve()
-        logo_path = (upload_root / equipo.logo_filename).resolve()
+        logo_path = (upload_root / logo_filename).resolve()
         if logo_path.is_relative_to(upload_root) and logo_path.exists():
             logo_path.unlink()
-    
-    await db.delete(equipo)
-    await db.commit()
+    for logo_url in logos_propuestos:
+        ImageService.delete_team_logo(logo_url)
 
 @router.post("/{equipo_id}/logo")
 async def upload_logo(

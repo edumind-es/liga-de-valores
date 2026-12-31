@@ -66,7 +66,7 @@ class PendingAction(Base):
     reviewer_notes = Column(Text, nullable=True)
     
     # Relaciones
-    liga = relationship("Liga")
+    liga = relationship("Liga", back_populates="pending_actions")
     requester = relationship("User", foreign_keys=[requester_id])
     reviewer = relationship("User", foreign_keys=[reviewed_by])
     

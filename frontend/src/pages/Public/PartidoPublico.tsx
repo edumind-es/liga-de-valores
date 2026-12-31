@@ -339,7 +339,14 @@ export default function PartidoPublico() {
             setEvaluacion(normalizarEvaluacionPendiente(data.evaluacion_pendiente));
             setPinActivo(pin);
         } catch {
-            toast.error('PIN no encontrado o partido ya finalizado');
+            // Sin red no se puede saber si el PIN existe: los datos del partido
+            // están en el servidor. Decirlo en vez de culpar al PIN.
+            const sinConexion = typeof navigator !== 'undefined' && navigator.onLine === false;
+            toast.error(
+                sinConexion
+                    ? 'Sin conexión: para abrir un partido con su PIN hace falta conexión. Inténtalo de nuevo cuando vuelva.'
+                    : 'PIN no encontrado o partido ya finalizado'
+            );
             // Si el PIN venía en la URL, volver al formulario
             if (pinParam) navigate('/partido');
         } finally {
@@ -512,12 +519,14 @@ export default function PartidoPublico() {
         <main className="min-h-screen bg-[var(--editorial-bg)] p-4">
             <div className="mx-auto max-w-5xl space-y-5">
 
-                {/* Cabecera */}
+                {/* Cabecera: va directamente sobre el fondo de la app (oscuro por defecto),
+                    no sobre papel claro; por eso usa la tinta del tema (--ink / --lme-muted) y no
+                    la tinta editorial, que es oscura y no se leía. */}
                 <div className="text-center space-y-1 pt-4">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--editorial-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--lme-muted)]">
                         {partido.liga_nombre}
                     </p>
-                    <h1 className="text-2xl font-bold text-[var(--editorial-ink)]">Marcador del partido</h1>
+                    <h1 className="text-2xl font-bold text-[var(--ink)]">Marcador del partido</h1>
                     <Badge variant="outline" className="border-[#a9bfdc] bg-[#edf4ff] text-[#2f6076]">
                         {partido.tipo_deporte.nombre}
                     </Badge>
@@ -589,7 +598,8 @@ export default function PartidoPublico() {
                                         Esta anotación es completamente <strong>anónima</strong>: no se almacena ningún dato personal
                                         (sin nombre, sin identificador de sesión, sin dirección IP).
                                         Solo se guarda el contenido que escribas aquí.
-                                        El/la docente la revisará antes de hacerla visible. Si no la aprueba, se eliminará automáticamente.
+                                        El/la docente la revisará antes de hacerla visible. Si no la aprueba, no se mostrará;
+                                        queda guardada hasta que el/la docente la borre.
                                     </p>
                                 </div>
                             </div>

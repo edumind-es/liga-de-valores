@@ -35,7 +35,24 @@ tipo `LEON-01` (`services/student_code_generator.py`).
 
 **Anotaciones de partido por PIN** (`api/v1/public.py`): texto libre, tipo pedagógico y fecha.
 Sin nombre, sin IP, sin identificador del alumno. Quedan pendientes hasta que el docente las
-aprueba, rechaza o elimina. No hay purga automática (el docente las borra desde el partido).
+aprueba, rechaza o elimina. No hay purga automática: las pendientes y las rechazadas siguen
+guardadas hasta que el docente las borra desde el partido, o hasta que se borra el partido o la
+liga. La app lo dice así en la página del alumnado y en la del docente.
+
+**Compromiso de equipo** (`api/v1/team_access.py`, `join_team`; portal del equipo, `/team/<token>`):
+el alumno escribe su nombre (el formulario pide «tu nombre completo»), elige un rol y acepta los
+compromisos de ese rol. Con eso el servidor genera un PDF (`services/team_contract_pdf.py`) y lo
+envía por correo. **Nada de esto se guarda en la base de datos**: ni el nombre, ni el rol, ni el
+PDF. El correo lleva:
+
+- asunto: nombre del alumno y nombre del equipo;
+- cuerpo: nombre del alumno, equipo, liga, rol y compromisos aceptados;
+- adjunto: el PDF del compromiso, con esos mismos datos y el nombre del alumno también en el
+  nombre del fichero; y un logo en PNG si la petición lo incluye.
+
+Se envía a una sola dirección: la que el docente haya puesto en la liga como correo de recepción
+(`email_fichas`, la misma de las fichas de juego). Si la liga no tiene esa dirección, la petición
+se rechaza y no se envía nada. El envío sale por el servidor SMTP configurado (apartado 3).
 
 **Fichas de juego** (`models/game_submission.py`, `api/v1/tools.py`): título, materiales,
 reglas, dibujo (fichero en `static/submissions/graphics/`, fuera del repositorio), IDs de
@@ -49,7 +66,8 @@ publicarla, aparece en la wiki sin nombre de alumno y con el del docente solo si
 sugerida y email de contacto del docente.
 
 **Exportaciones** (CSV/PDF de clasificaciones, actas, fichas): llevan nombres de equipo, no de
-alumnos; el PDF de la ficha que recibe el docente sí lleva el nombre que el alumno escribió.
+alumnos; el PDF de la ficha y el PDF del compromiso de equipo que recibe el docente por correo
+sí llevan el nombre que el alumno escribió.
 
 ## 3. Con qué se comunica
 
@@ -69,14 +87,14 @@ Desde el servidor (todo opcional por configuración, `backend/app/config.py`):
 | Servicio | Qué envía | Variable |
 |---|---|---|
 | Discord (webhook) | aviso de nueva propuesta de deporte; el email del docente va enmascarado salvo que se active `DISCORD_INCLUDE_CONTACT_EMAIL` | `DISCORD_WEBHOOK_URL` |
-| SMTP | fichas de juego al docente (asunto y PDF con el nombre del alumno), verificación de email, recuperación de contraseña y avisos de limpieza | `MAIL_SERVER` y `MAIL_*` |
+| SMTP | fichas de juego y compromisos de equipo al docente (asunto, cuerpo y PDF con el nombre del alumno), verificación de email, recuperación de contraseña y avisos de limpieza | `MAIL_SERVER` y `MAIL_*` |
 | Nextcloud (WebDAV) | copia del PDF de la ficha en la carpeta `Evidencias_Liga`, organizada por liga y alumno, si el docente configuró sus credenciales | `NEXTCLOUD_*` o credenciales por docente |
-| Redis local | cola de correos y caché | `EMAIL_QUEUE_REDIS_URL` |
+| Redis local | cola de correos y caché. Cada correo espera en la cola con su contenido y adjuntos; tras enviarlo, la cola (arq) conserva el trabajo una hora, su valor por defecto, que el código no cambia (`workers/email_worker.py`). Si Redis no responde, el correo se envía directamente, sin cola | `EMAIL_QUEUE_REDIS_URL` |
 
 **Sobre el correo:** el valor por defecto de `MAIL_SERVER` es `mail.smtp2go.com`, un relé
-externo. Como el correo de la ficha contiene el nombre de un alumno, cada despliegue debe
-apuntar a un servidor de correo propio o del centro, o formalizar el contrato de encargado de
-tratamiento con el proveedor que use. Es configuración, no código: basta cambiar `MAIL_*`.
+externo. Como los correos de la ficha y del compromiso de equipo contienen el nombre de un
+alumno, cada despliegue debe apuntar a un servidor de correo propio o del centro, o formalizar
+el contrato de encargado de tratamiento con el proveedor que use. Es configuración, no código: basta cambiar `MAIL_*`.
 
 ## 4. Derechos y contacto
 

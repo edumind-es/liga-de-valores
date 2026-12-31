@@ -26,6 +26,7 @@ import {
   saveRecord,
   setOfflineLeagueMeta,
 } from '@/lib/offline/offlineDB';
+import { isAppShellReadyOffline } from '@/lib/offline/appShell';
 import type { PartidoDetailed, TipoDeporte, LigaWithStats, Equipo } from '@/types/liga';
 
 type ProgressPayload = {
@@ -106,6 +107,8 @@ export async function prepareLeagueOffline(
     evaluacionesPersonalizadas: number;
   };
   errors: number;
+  /** false si los datos quedan guardados pero la app aún no puede abrirse sin conexión */
+  appShellReady: boolean;
 }> {
   const limit = options.maxConcurrency ?? 4;
   const ttlDays = options.ttlDays ?? OFFLINE_DEFAULT_TTL_DAYS;
@@ -213,9 +216,16 @@ export async function prepareLeagueOffline(
 
   await setOfflineLeagueMeta(summary);
 
+  // Los datos ya están guardados; falta saber si la propia aplicación podrá
+  // abrirse sin red (service worker activo con la app precacheada).
+  emit({ step: 'Comprobando la aplicación sin conexión', completed: 0, total: 1, errors });
+  const appShellReady = await isAppShellReadyOffline();
+  emit({ step: 'Comprobando la aplicación sin conexión', completed: 1, total: 1, errors });
+
   return {
     liga,
     counts: summary.counts,
     errors,
+    appShellReady,
   };
 }

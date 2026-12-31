@@ -6,6 +6,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Edit, Palette, Shield, Trash2, Trophy } from 'lucide-react';
 import { equiposApi } from '@/api/equipos';
+import { BorrarEquipoDialog } from '@/components/equipos/BorrarEquipoDialog';
+import { useBorradoEquipo } from '@/components/equipos/useBorradoEquipo';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { MetricCard } from '@/components/workspace/MetricCard';
 import { ListToolbar } from '@/components/workspace/ListToolbar';
@@ -39,6 +41,9 @@ interface TeamUpdateData {
     nombre?: string;
     color_principal?: string;
 }
+
+const mensajeBorradoSinPartidos = (team: { nombre: string }) =>
+    `¿Estás seguro de eliminar el equipo "${team.nombre}"? Esta acción no se puede deshacer.`;
 
 export default function AdminTeams() {
     const [teams, setTeams] = useState<Equipo[]>([]);
@@ -99,18 +104,11 @@ export default function AdminTeams() {
         setIsDialogOpen(true);
     };
 
-    const handleDelete = async (team: Equipo) => {
-        if (!confirm(`¿Estás seguro de eliminar el equipo "${team.nombre}"? Esta acción no se puede deshacer.`)) return;
-
-        try {
-            await equiposApi.delete(team.id);
-            toast.success('Equipo eliminado correctamente');
-            void loadTeams();
-        } catch (error) {
-            console.error('Error deleting team:', error);
-            toast.error('Error al eliminar equipo');
-        }
-    };
+    // Si el equipo tiene partidos, el diálogo dice cuántos se borran con él
+    const { pedirBorrado, dialogProps: borradoDialogProps } = useBorradoEquipo({
+        mensajeSinPartidos: mensajeBorradoSinPartidos,
+        onBorrado: () => void loadTeams(),
+    });
 
     const handleSave = async () => {
         if (!selectedTeam) return;
@@ -271,7 +269,7 @@ export default function AdminTeams() {
                                                     <Button
                                                         variant="destructive"
                                                         size="sm"
-                                                        onClick={() => handleDelete(team)}
+                                                        onClick={() => void pedirBorrado(team)}
                                                     >
                                                         <Trash2 className="h-4 w-4" />
                                                         Eliminar
@@ -357,6 +355,8 @@ export default function AdminTeams() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <BorrarEquipoDialog {...borradoDialogProps} />
         </div>
     );
 }

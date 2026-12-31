@@ -55,6 +55,35 @@ class Equipo(Base):
     
     # Relaciones
     liga = relationship("Liga", back_populates="equipos")
+
+    # Partidos que juega el equipo: se borran con él (como local y como visitante),
+    # y con cada partido lo que cuelga de él (notas, evaluaciones personalizadas).
+    # Las claves foráneas partidos.equipo_*_id no llevan ON DELETE CASCADE, así que
+    # sin esta cascada del ORM borrar un equipo con partidos fallaba con un error 500.
+    # Sin «delete-orphan» a propósito: cambiar el equipo de un partido no debe borrarlo.
+    partidos_local = relationship(
+        "Partido",
+        foreign_keys="Partido.equipo_local_id",
+        back_populates="equipo_local",
+        cascade="save-update, merge, delete",
+    )
+    partidos_visitante = relationship(
+        "Partido",
+        foreign_keys="Partido.equipo_visitante_id",
+        back_populates="equipo_visitante",
+        cascade="save-update, merge, delete",
+    )
+    # Partidos de otros equipos donde este solo arbitra o hace de grada: no se
+    # borran; al borrar el equipo el ORM deja el puesto vacío (NULL) en el partido.
+    partidos_arbitrados = relationship(
+        "Partido", foreign_keys="Partido.arbitro_id", back_populates="arbitro"
+    )
+    partidos_grada_local = relationship(
+        "Partido", foreign_keys="Partido.tutor_grada_local_id", back_populates="tutor_grada_local"
+    )
+    partidos_grada_visitante = relationship(
+        "Partido", foreign_keys="Partido.tutor_grada_visitante_id", back_populates="tutor_grada_visitante"
+    )
     # estudiantes = relationship("Student", back_populates="equipo", cascade="all, delete-orphan")
     
     def __repr__(self):

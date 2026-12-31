@@ -120,14 +120,99 @@
   --vio: var(--eink-ink-soft);
 }
 
-/* Filtro e-ink global y textura de papel */
-:root.eink body {
+/* Filtro e-ink global. Va en la raíz y no en <body>: un filtro en body lo
+   convierte en el bloque contenedor de todo lo «fixed» (diálogos, avisos,
+   capas), que dejaba de colocarse respecto a la ventana. */
+:root.eink {
   filter: sepia(14%) saturate(72%) brightness(98%) contrast(90%);
+}
+:root.eink body {
   background-color: var(--eink-paper);
 }
-/* En e-ink no hay gradientes/glows */
-:root.eink .lme-gradient,
-:root.eink body.lme-body { background: var(--eink-paper); }
+
+/* En e-ink no hay gradientes/glows: fondo plano de papel en el cuerpo y en los
+   marcos de página. La capa .lme-gradient (fija, z-index 0) se queda SIN fondo:
+   con el papel opaco tapaba todo el contenido no posicionado y las páginas
+   públicas (PIN, partido, portal de equipo, acceso) se veían en blanco. */
+:root.eink .lme-gradient { background: none; }
+:root.eink .lme-body,
+:root.eink .app-shell--private,
+:root.eink .app-shell--public { background: var(--eink-paper); }
+
+/* Tinta sobre papel en TODA la app. Muchas superficies no pintan con tokens
+   (fondos oscuros fijos en clases y en estilos en línea), así que remapear
+   los tokens no bastaba: con la tinta oscura de e-ink quedaba texto oscuro
+   sobre tarjeta oscura. Aquí todo elemento pierde fondo, degradado y sombra
+   y escribe con la tinta del tema; las cajas se distinguen por el borde.
+   :where() deja la especificidad baja para que las excepciones de abajo ganen.
+   Se libran las imágenes, los gráficos, la franja de los Cinco Mundos y los
+   elementos vacíos cuyo color ES el dato (muestra de color, puesta en línea). */
+:root.eink :where(body *:not(img, svg, svg *, canvas, video, iframe, .lm-plate-top *, [style*="background-color"]:empty)) {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--eink-ink) !important;
+  border-color: var(--eink-ink-light) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root.eink :where(body *)::before,
+:root.eink :where(body *)::after {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Lo que flota o se queda fijo necesita fondo opaco para no mezclarse con lo de debajo */
+:root.eink :is(
+  header, .navbar-edufis, .sticky, .fixed:not(.pointer-events-none), .absolute.z-50,
+  [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"],
+  [data-radix-popper-content-wrapper] > *, [data-sonner-toast], .recharts-default-tooltip
+) {
+  background-color: var(--eink-paper) !important;
+}
+
+/* Campos de formulario: papel claro con borde de tinta */
+:root.eink :is(input, select, textarea) {
+  background-color: var(--eink-paper-light) !important;
+  border-color: var(--eink-ink-soft) !important;
+  accent-color: var(--eink-ink);
+}
+:root.eink ::placeholder {
+  color: var(--eink-ink-soft) !important;
+  opacity: 1;
+}
+
+/* Botones: todos con contorno; el principal y lo marcado, en tinta invertida */
+:root.eink :is(button, [role="button"]):not([role="tab"], [role="switch"], [role="checkbox"], [role="menuitem"]) {
+  outline: 1px solid var(--eink-ink-light);
+  outline-offset: -1px;
+}
+:root.eink :is(.bg-ink, [role="tab"][data-state="active"], [role="checkbox"][data-state="checked"], [role="switch"][data-state="checked"]) {
+  background-color: var(--eink-ink) !important;
+  color: var(--eink-paper) !important;
+}
+:root.eink :is(.bg-ink, [role="tab"][data-state="active"], [role="checkbox"][data-state="checked"]) * {
+  color: var(--eink-paper) !important;
+}
+:root.eink [role="switch"] > * { background-color: var(--eink-ink) !important; }
+:root.eink [role="switch"][data-state="checked"] > * { background-color: var(--eink-paper) !important; }
+/* Deslizadores (Radix): carril, tramo recorrido y tirador */
+:root.eink span[data-orientation] > span[data-orientation] { background-color: var(--eink-border) !important; }
+:root.eink span[data-orientation] > span[data-orientation] > span[data-orientation],
+:root.eink [role="slider"] { background-color: var(--eink-ink) !important; }
+/* Separadores que eran solo un fondo */
+:root.eink :is(hr, [role="separator"], .h-px, .w-px) { background-color: var(--eink-ink-light) !important; }
+/* El giro de «cargando» necesita su hueco */
+:root.eink .animate-spin { border-top-color: transparent !important; }
+/* Lo seleccionado ya no se distingue por el color de fondo: negrita y subrayado */
+:root.eink :is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"], [data-state="on"]) {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Textos de las gráficas */
+:root.eink svg text { fill: var(--eink-ink) !important; }
 
 /* -----------------------------------------------------------------
    LIGA EDUMIND - DARK-FIRST BRANDING (Aligned with EDUmind Website)

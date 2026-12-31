@@ -34,7 +34,7 @@ from app.schemas.liga import (
     MatchRoleRuleInput,
     MatchRoleRuleResponse,
 )
-from app.schemas.equipo import EquipoCreate, EquipoUpdate, EquipoResponse, EquipoWithLogo
+from app.schemas.equipo import EquipoCreate, EquipoUpdate, EquipoResponse, EquipoWithLogo, EquipoResumenBorrado
 from app.schemas.partido import (
     PartidoCreate,
     PartidoUpdateMarcador,
@@ -88,6 +88,7 @@ __all__ = [
     "EquipoUpdate",
     "EquipoResponse",
     "EquipoWithLogo",
+    "EquipoResumenBorrado",
     # Partido
     "PartidoCreate",
     "PartidoUpdateMarcador",
