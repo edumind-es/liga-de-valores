@@ -60,6 +60,7 @@ import {
     type OfflineLeagueMeta,
 } from '@/lib/offline/offlineDB';
 import { prepareLeagueOffline } from '@/lib/offline/prepareLeagueOffline';
+import { isAppShellReadyOffline } from '@/lib/offline/appShell';
 import { useAuthStore } from '@/store/authStore';
 
 type LeagueAreaCard = {
@@ -85,6 +86,8 @@ export default function VerLiga() {
     const { user } = useAuthStore();
     const canPrepareOffline = isOnline;
     const [offlineMeta, setOfflineMeta] = useState<OfflineLeagueMeta | null>(null);
+    // null = sin comprobar; false = hay datos guardados pero la app no abriría sin red
+    const [appShellReady, setAppShellReady] = useState<boolean | null>(null);
     const [offlineProgress, setOfflineProgress] = useState({
         step: '',
         completed: 0,
@@ -119,6 +122,9 @@ export default function VerLiga() {
             setOfflineMeta(meta ?? null);
             const count = await getPendingOperationCount();
             setPendingCount(count);
+            if (meta) {
+                setAppShellReady(await isAppShellReadyOffline());
+            }
         };
 
         void loadMeta();
@@ -250,9 +256,19 @@ export default function VerLiga() {
 
             const updatedMeta = await getOfflineLeagueMeta(liga.id);
             setOfflineMeta(updatedMeta ?? null);
-            toast.success(
-                `Liga preparada offline (${result.counts.partidos} partidos, ${result.counts.equipos} equipos)`
-            );
+            setAppShellReady(result.appShellReady);
+            if (!result.appShellReady) {
+                // No decir «preparada» si al recargar sin red la app no se abriría
+                toast.warning('Datos guardados, pero la aplicación todavía no puede abrirse sin conexión en este dispositivo. Recarga la página con conexión y vuelve a prepararla.', { duration: 12000 });
+            } else if (result.errors > 0) {
+                toast.warning(
+                    `Liga preparada offline con avisos: ${result.errors} elementos no se pudieron descargar.`
+                );
+            } else {
+                toast.success(
+                    `Liga preparada offline (${result.counts.partidos} partidos, ${result.counts.equipos} equipos)`
+                );
+            }
         } catch (err) {
             console.error('Error preparando liga offline:', err);
             toast.error('No se pudo preparar la liga offline.');
@@ -276,6 +292,7 @@ export default function VerLiga() {
         try {
             await clearLeagueOfflineData(liga.id);
             setOfflineMeta(null);
+            setAppShellReady(null);
             toast.success('Copia offline eliminada de este dispositivo');
         } catch (offlineError) {
             console.error('Error limpiando copia offline:', offlineError);
@@ -669,6 +686,11 @@ export default function VerLiga() {
                         Offline: {formattedOfflineUpdatedAt} · Caduca {formattedOfflineExpiry}
                         {' · '}
                         <Button variant="ghost" size="sm" onClick={handleClearLigaOffline} className="h-auto p-0 text-xs underline hover:text-sub/80 hover:bg-transparent">Borrar copia</Button>
+                    </p>
+                )}
+                {offlineMeta && appShellReady === false && !offlineProgress.running && (
+                    <p className="text-center text-xs text-amber-300/80" role="status">
+                        Datos guardados, pero la aplicación todavía no puede abrirse sin conexión en este dispositivo. Recarga la página con conexión y vuelve a prepararla.
                     </p>
                 )}
                 {progressText && <p className="text-center text-xs text-sub/60">{progressText}</p>}

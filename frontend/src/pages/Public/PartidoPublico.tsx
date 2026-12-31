@@ -339,7 +339,14 @@ export default function PartidoPublico() {
             setEvaluacion(normalizarEvaluacionPendiente(data.evaluacion_pendiente));
             setPinActivo(pin);
         } catch {
-            toast.error('PIN no encontrado o partido ya finalizado');
+            // Sin red no se puede saber si el PIN existe: los datos del partido
+            // están en el servidor. Decirlo en vez de culpar al PIN.
+            const sinConexion = typeof navigator !== 'undefined' && navigator.onLine === false;
+            toast.error(
+                sinConexion
+                    ? 'Sin conexión: para abrir un partido con su PIN hace falta conexión. Inténtalo de nuevo cuando vuelva.'
+                    : 'PIN no encontrado o partido ya finalizado'
+            );
             // Si el PIN venía en la URL, volver al formulario
             if (pinParam) navigate('/partido');
         } finally {

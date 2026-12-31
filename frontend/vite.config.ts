@@ -20,7 +20,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
-import { copyFileSync, readFileSync } from 'fs'
+import { copyFileSync, readFileSync, readdirSync, statSync } from 'fs'
+import { createHash } from 'crypto'
 import { execSync } from 'child_process'
 
 const frontendPackage = JSON.parse(
@@ -37,6 +38,44 @@ function runGit(command: string, fallback: string): string {
   } catch {
     return fallback
   }
+}
+
+// ── Precache del service worker ─────────────────────────────────────────────
+// workbox-build busca los ficheros de dist con glob@11, y con el override de
+// minimatch ^11 (package.json) ese glob no encuentra NINGÚN fichero: el
+// precache se quedaba solo con los iconos de includeAssets, sin index.html ni
+// JS/CSS, y la app no arrancaba sin conexión. Mientras esas dos dependencias
+// no vuelvan a entenderse, la lista se construye aquí recorriendo dist a mano
+// (mismas extensiones, exclusiones y tamaño máximo que antes) y se entrega a
+// workbox con manifestTransforms.
+const DIST_DIR = path.resolve(__dirname, 'dist')
+const PRECACHE_EXTENSIONES = new Set(['.js', '.css', '.html', '.ico', '.svg', '.woff2'])
+const PRECACHE_TAMANO_MAXIMO = 5 * 1024 * 1024 // 5 MB por fichero
+// El propio service worker y su runtime no se precachean (igual que hace workbox)
+const PRECACHE_EXCLUIDOS = [/^sw\.js$/, /^workbox-[^/]+\.js$/]
+
+type EntradaPrecache = { url: string; revision: string | null; size: number }
+
+function listarFicheros(dir: string, base = dir): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entrada) => {
+    const ruta = path.join(dir, entrada.name)
+    if (entrada.isDirectory()) return listarFicheros(ruta, base)
+    return entrada.isFile() ? [path.relative(base, ruta).split(path.sep).join('/')] : []
+  })
+}
+
+function entradasPrecacheDeDist(): EntradaPrecache[] {
+  return listarFicheros(DIST_DIR)
+    .filter((url) => PRECACHE_EXTENSIONES.has(path.extname(url).toLowerCase()))
+    .filter((url) => !PRECACHE_EXCLUIDOS.some((patron) => patron.test(url)))
+    .sort()
+    .flatMap((url) => {
+      const ruta = path.join(DIST_DIR, url)
+      const size = statSync(ruta).size
+      if (size > PRECACHE_TAMANO_MAXIMO) return []
+      const revision = createHash('md5').update(readFileSync(ruta)).digest('hex')
+      return [{ url, revision, size }]
+    })
 }
 
 const appVersion = process.env.APP_VERSION || frontendPackage.version
@@ -160,11 +199,28 @@ export default defineConfig({
             },
           },
         ],
-        // Precache the app shell - exclude large files
-        globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
-        globIgnores: ['**/liga_logo_oficial.png'], // Exclude 6MB logo
+        // Precache de la app (index.html, JS, CSS, fuentes): la lista la calcula
+        // entradasPrecacheDeDist() y no el glob de workbox (ver comentario arriba).
+        globPatterns: [],
+        manifestTransforms: [
+          (entradas) => {
+            const yaIncluidas = new Set(entradas.map((entrada) => entrada.url))
+            const nuevas = entradasPrecacheDeDist().filter((entrada) => !yaIncluidas.has(entrada.url))
+            if (!nuevas.some((entrada) => entrada.url === 'index.html')) {
+              // Sin index.html en el precache la app no abre sin conexión: mejor
+              // que falle la compilación a publicar un service worker inútil.
+              throw new Error('Precache del service worker sin index.html: revisa entradasPrecacheDeDist()')
+            }
+            return { manifest: [...entradas, ...nuevas], warnings: [] }
+          },
+        ],
         // Increase max file size for larger JS bundles
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB
+        maximumFileSizeToCacheInBytes: PRECACHE_TAMANO_MAXIMO,
+        // Sin red, la navegación a cualquier ruta de la app cae en index.html
+        // (precacheado). Lo que NO es una ruta de la app sigue yendo a la red:
+        // la API, las subidas y los ficheros con extensión (p. ej. /CREDITS.md).
+        navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/^\/api\//, /^\/static\//, /^\/\.well-known\//, /^\/assets\//, /\/[^/?]+\.[^/?]+$/],
         skipWaiting: true,
         clientsClaim: true,
         // Clean old caches
