@@ -28,7 +28,7 @@ Los nombres y los datos de las capturas son inventados.
 
 - **Fútbol, voleibol, colpbol, ultimate, goalball, boccia…** El marcador cambia según el deporte.
 - **Puedes poner tus propios criterios** en lugar de los que trae.
-- **Si se corta el wifi a mitad de partido**, sigues apuntando y se envía al volver. Abre antes el partido y no recargues: la app se abre sin conexión, pero te pide entrar otra vez y para eso hace falta red.
+- **Si se corta el wifi a mitad de partido**, sigues apuntando y se envía al volver. Antes, pulsa «Preparar offline» y deja la app abierta. Si la cierras o la recargas, necesitas conexión para volver a entrar. Sin red tampoco se abre un partido con su PIN.
 - **Fase final** con los equipos mejor clasificados.
 - **Fichas de juegos** que inventa el alumnado, con pictogramas. Te llegan por correo.
 
