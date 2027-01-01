@@ -1,29 +1,29 @@
-fastapi==0.141.1
-starlette==1.6.0
-uvicorn[standard]==0.52.4
+fastapi==0.170.3
+starlette==1.11.2
+uvicorn[standard]==0.58.0
 gunicorn==26.2.0       # gestor de workers en producción (graceful restart)
-sqlalchemy[asyncio]==2.0.52
-alembic==1.19.1
-asyncpg==0.31.0
+sqlalchemy[asyncio]==2.1.10
+alembic==1.20.1
+asyncpg==0.32.0
 pyjwt[crypto]==2.15.1
-passlib[bcrypt,argon2]==1.7.4
+passlib[bcrypt,argon2]==1.9.6
 argon2-cffi==25.1.0
-python-multipart==0.0.32
-python-dotenv==1.2.3
+python-multipart==0.0.37
+python-dotenv==1.2.5
 redis==5.0.1
-pydantic[email]==2.13.4
-pydantic-settings==2.15.0
-email-validator==2.3.0
-reportlab==5.1.0
+pydantic[email]==2.14.4
+pydantic-settings==2.16.4
+email-validator==2.4.0
+reportlab==5.2.0
 openpyxl==3.1.5
 pillow==13.0.0
 arq==0.28.0            # cola de trabajos sobre Redis (emails en background)
-aiosmtplib==5.1.2      # SMTP asíncrono (no bloquea el event loop)
+aiosmtplib==5.1.5      # SMTP asíncrono (no bloquea el event loop)
 
 # Development dependencies
-pytest==9.1.1
-pytest-asyncio==1.4.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
 pytest-cov==7.1.0      # cobertura de la suite en CI
 aiosqlite==0.22.1      # BD SQLite en memoria para los tests (conftest.py)
-httpx==0.28.1
+httpx==0.29.0
 slowapi==0.1.10
